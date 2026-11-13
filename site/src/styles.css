@@ -443,3 +443,77 @@ td.actions .btn-sm + .btn-sm { margin-left: 6px; }
   .no-print { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* ===== Melhorias Visuais - Cards elevados ===== */
+.card-elevado {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  box-shadow: var(--shadow);
+  transition: all var(--transition);
+}
+.card-elevado:hover {
+  border-color: rgba(6,182,212,.2);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ===== Melhorias Visuais - Alertas ===== */
+.alert-box {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 18px; border-radius: var(--radius); margin-bottom: var(--space-5);
+  font-size: var(--text-sm); font-weight: 500;
+}
+.alert-box svg { flex-shrink: 0; margin-top: 2px; }
+.alert-info { background: rgba(6,182,212,.1); border: 1px solid rgba(6,182,212,.2); color: #67e8f9; }
+.alert-info svg { color: #22d3ee; }
+.alert-warn { background: rgba(249,115,22,.1); border: 1px solid rgba(249,115,22,.2); color: #fdba74; }
+.alert-warn svg { color: #fb923c; }
+.alert-danger { background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2); color: #f87171; }
+.alert-danger svg { color: #ef4444; }
+.alert-success { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.2); color: #4ade80; }
+.alert-success svg { color: #22c55e; }
+
+/* ===== Melhorias Visuais - Tabelas zebra ===== */
+tbody tr:nth-child(even) td { background: rgba(0,0,0,.02); }
+
+/* ===== Melhorias Visuais - Botões secundários ===== */
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 24px; background: transparent; color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: var(--text-base); font-weight: 500; cursor: pointer;
+  transition: all var(--transition); white-space: nowrap;
+}
+.btn-outline:hover { background: var(--surface-hover); border-color: var(--text-dim); }
+
+/* ===== Melhorias Visuais - Skeleton aprimorado ===== */
+.skeleton-text {
+  height: 16px; border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, var(--surface-hover) 25%, var(--border) 50%, var(--surface-hover) 75%);
+  background-size: 200% 100%; animation: shimmer 1.5s ease-in-out infinite;
+  margin-bottom: 8px;
+}
+.skeleton-text.h4 { height: 20px; width: 40%; }
+.skeleton-text.p { height: 14px; width: 80%; }
+
+/* ===== Melhorias Visuais - Páginas de auth ===== */
+.auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.auth-card { background: rgba(17,24,39,.92); backdrop-filter: blur(24px); border: 1px solid rgba(255,255,255,.06); border-radius: var(--radius-xl); padding: 40px 32px; box-shadow: var(--shadow-xl); width: 100%; max-width: 440px; }
+
+/* ===== Melhorias Visuais - Dashboard KPI ===== */
+.kpi-trend { font-size: .75rem; font-weight: 600; margin-top: 4px; }
+.kpi-trend.up { color: var(--success); }
+.kpi-trend.down { color: var(--danger); }
+.kpi-trend.neutral { color: var(--text-muted); }
+
+/* ===== Melhorias Visuais - Scrollbar custom ===== */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-hover); border-radius: var(--radius-full); border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+/* ===== Melhorias Visuais - Focus visible global ===== */
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { Chamado } from '../types/types';
 import { environment } from '../../../environments/environment';
 
@@ -32,5 +32,24 @@ export class ChamadosService {
 
   excluir(id: number): Observable<void> {
     return this.http.delete<void>(`${this.API}/${id}`).pipe(catchError(() => of(void 0)));
+  }
+
+  /** Exporta todos os chamados para CSV (string) */
+  exportarCSV(): Observable<string> {
+    return this.http.get<Chamado[]>(this.API).pipe(
+      catchError(() => of([] as Chamado[])),
+      map(list => {
+        const header = 'ID,Cliente,Equipamento,Descricao,Status,Data';
+        const rows = list.map(c => [
+          c.id ?? '',
+          c.clienteNome ?? '',
+          c.equipamentoNome ?? '',
+          `"${String(c.descricao ?? '').replace(/"/g, '""')}"`,
+          c.status ?? '',
+          c.data ?? ''
+        ].join(','));
+        return '\ufeff' + [header, ...rows].join('\n');
+      })
+    );
   }
 }

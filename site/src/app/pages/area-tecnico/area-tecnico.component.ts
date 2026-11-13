@@ -27,6 +27,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
           <a class="dash-logo" routerLink="/">Prime <span class="accent">Assistência</span></a>
           <div class="dash-header-right">
             <span class="dash-badge">Área do Técnico</span>
+            <a routerLink="/minha-conta-tecnico" class="dash-badge" style="background:var(--surface-hover);color:var(--text);">Minha Conta</a>
             @if (auth.getUser(); as user) {
               <div class="dash-user">
                 <span class="dash-user-name">{{ user.nome }}</span>

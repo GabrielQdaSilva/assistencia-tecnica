@@ -1,0 +1,23 @@
+docker-compose.yml: não existe ainda, criar
+version: '3.8'
+
+services:
+  api:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    volumes:
+      - ./backend/db.json:/app/db.json
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./site
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    restart: unless-stopped

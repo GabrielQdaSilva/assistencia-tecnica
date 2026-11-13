@@ -8,11 +8,12 @@ Sistema de gestão para assistência técnica desenvolvido como projeto acadêmi
 - Controle de **ordens de serviço** com status (Na Fila, Em Análise, Orçamento Aprovado, Pronto, Entregue) e prioridade
 - **Dashboard** com analytics: total de ordens, faturamento, ticket médio, taxa de aprovação, equipamentos em garantia
 - **Estoque** de peças e componentes com alerta de estoque mínimo
-- **Mensagens** internas e **chamados** de suporte
+- **Mensagens** internas e **chamados** de suporte com conversa por chamado
 - Área do **técnico** e área do **gerente** com visões distintas
+- **Minha Conta** para cliente (pedidos, chat, chamados) e para **técnico** (perfil, suas OS)
 - **Kanban** de ordens de serviço (arrastar para mudar status)
-- Exportação de ordens para **CSV** e impressão de OS
-- **Relatórios agregados** via endpoint `/relatorios/resumo`
+- Exportação de ordens e **chamados** para **CSV** e impressão de OS
+- **Relatórios agregados** via API (`/relatorios/resumo`, `/relatorios/garantia-vencendo`, `/estoque/baixo-estoque`)
 
 ## Tecnologias
 
@@ -65,11 +66,19 @@ npm start
 | `/clientes` | CRUD de clientes |
 | `/equipamentos` | CRUD de equipamentos |
 | `/ordens` | CRUD de ordens de serviço |
-| `/estoque` | CRUD de peças/componentes |
-| `/mensagens` | Mensagens vinculadas a ordens |
-| `/chamados` | Chamados de suporte |
-| `/relatorios/resumo` | Estatísticas agregadas (dashboard) |
-| `/health` | Health check da API |
+| Recurso | Método | Descrição | Autenticação |
+|---|---|---|---|
+| `/funcionarios` | GET/POST/PUT/DELETE | CRUD funcionários | Bearer para escrita |
+| `/clientes` | GET/POST/PUT/DELETE | CRUD clientes | Bearer para escrita |
+| `/equipamentos` | GET/POST/PUT/DELETE | CRUD equipamentos | Bearer para escrita |
+| `/ordens` | GET/POST/PUT/DELETE | CRUD ordens de serviço | Bearer para escrita |
+| `/estoque` | GET/POST/PUT/DELETE | CRUD peças | Bearer para escrita |
+| `/estoque/baixo-estoque` | GET | Peças abaixo do mínimo | Não |
+| `/mensagens` | GET/POST | Mensagens vinculadas a ordens | Bearer para escrita |
+| `/chamados` | GET/POST/PUT/DELETE | CRUD chamados de suporte | Bearer para escrita |
+| `/relatorios/resumo` | GET | Estatísticas agregadas | Não |
+| `/relatorios/garantia-vencendo` | GET | Garantia vencendo/expirada | Não |
+| `/health` | GET | Health check | Não |
 
 ### Autenticação
 
@@ -89,23 +98,33 @@ Copie `.env.example` para `.env` e ajuste conforme necessário:
 cp .env.example .env
 ```
 
+## Melhorias aplicadas
+
+- **Backend:** health check, relatórios agregados (`/relatorios/resumo`, `/relatorios/garantia-vencendo`), estoque baixo (`/estoque/baixo-estoque`), validação de entrada (email, CPF/CNPJ, telefone, obrigatórios), sanitização de senhas nas respostas, autenticação Bearer para escritas, `Dockerfile`, `package.json` próprio
+- **Frontend:** interceptor HTTP global (401/403 com logout, erro de rede), lazy loading de rotas, pipes de máscara (telefone, CPF/CNPJ), export CSV de chamados, Minha Conta do Técnico, `environment.prod.ts`, proxy para `/relatorios`
+- **Visual:** cards elevados, alertas coloridos, tabelas zebra, botões outline, skeleton aprimorado, scrollbar custom, focus-visible, tema claro/escuro
+- **Docs:** README reescrito, `.env.example`, scripts úteis
+
 ## Scripts disponíveis (raiz)
 
 | Script | Descrição |
 |---|---|
-| `npm run backend` | Inicia apenas o backend (JSON Server customizado) |
-| `npm run frontend` | Inicia apenas o frontend (Angular) |
+| `npm run backend` | Inicia apenas o backend |
+| `npm run frontend` | Inicia apenas o frontend |
 | `npm run dev` | Inicia backend e frontend juntos |
+| `npm run build:frontend` | Gera build de produção do Angular |
+| `npm run lint:frontend` | Executa linter no frontend |
 
 ## Estrutura
 
 ```
 assistencia-tecnica/
-├── backend/           # JSON Server + db.json (banco fake)
+├── backend/           # JSON Server + db.json + server.js + Dockerfile
 ├── site/              # Frontend Angular 21
-│   ├── src/app/core/  # Serviços, guards, interceptores, tipos
-│   ├── src/app/pages/ # Páginas (login, cadastro, áreas, CRUD)
-│   └── src/app/components/  # Componentes compartilhados
+│   ├── src/app/core/  # Serviços, guards, interceptores, pipes, tipos
+│   ├── src/app/pages/ # Páginas (login, cadastro, áreas, minha conta)
+│   └── src/styles.css # Design system e melhorias visuais
+├── docker-compose.yml # Orquestração backend + frontend
 ├── package.json       # Scripts raiz
 ├── dev.sh             # Script de início unificado
 └── .env.example       # Exemplo de variáveis de ambiente

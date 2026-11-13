@@ -9,8 +9,34 @@ const PORT = process.env.PORT || 3000;
 // Lista de recursos que exigem autenticação para escrita (POST/PUT/PATCH/DELETE)
 const RECURSOS_GRAVACAO = ['funcionarios', 'clientes', 'equipamentos', 'ordens', 'estoque', 'mensagens', 'chamados'];
 
+// ---- Validadores de entrada ----
+function validarEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
+}
+function validarCpfCnpj(v, tipo) {
+  const d = String(v || '').replace(/\D/g, '');
+  if (tipo === 'PF') return d.length === 11;
+  if (tipo === 'PJ') return d.length === 14;
+  return true;
+}
+function validarTelefone(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  return d.length >= 10 && d.length <= 11;
+}
+function validarCamposObrigatorios(obj, campos) {
+  for (const c of campos) {
+    if (obj[c] === undefined || obj[c] === null || obj[c] === '') {
+      return c;
+    }
+  }
+  return null;
+}
+
 // 1) Middlewares padrão do json-server (CORS, logger, no-cache)
 server.use(middlewares);
+
+// garante parse de JSON no corpo das requisições
+server.use(jsonServer.bodyParser);
 
 // 2) Health check
 server.get('/health', (_req, res) => {
@@ -57,7 +83,43 @@ server.use((req, res, next) => {
   next();
 });
 
-// 5) Endpoint de relatório agregado (estatísticas do dashboard)
+// 5) Validação de escrita (POST/PUT/PATCH)
+server.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH'].includes(req.method) && RECURSOS_GRAVACAO.includes(req.url.split('?')[0].split('/')[1])) {
+    const body = req.body || {};
+
+    if (req.url.includes('/clientes')) {
+      if (!body.nome) return res.status(400).json({ error: 'Nome é obrigatório.' });
+      if (!body.email) return res.status(400).json({ error: 'E-mail é obrigatório.' });
+      if (!validarEmail(body.email)) return res.status(400).json({ error: 'E-mail inválido.' });
+      if (body.cpfCnpj && !validarCpfCnpj(body.cpfCnpj, body.tipo)) {
+        return res.status(400).json({ error: 'CPF/CNPJ inválido.' });
+      }
+      if (body.telefone && !validarTelefone(body.telefone)) {
+        return res.status(400).json({ error: 'Telefone inválido.' });
+      }
+    }
+    if (req.url.includes('/funcionarios')) {
+      if (!body.nome) return res.status(400).json({ error: 'Nome é obrigatório.' });
+      if (!body.cargo) return res.status(400).json({ error: 'Cargo é obrigatório.' });
+      if (body.email && !validarEmail(body.email)) return res.status(400).json({ error: 'E-mail inválido.' });
+      if (body.telefone && !validarTelefone(body.telefone)) {
+        return res.status(400).json({ error: 'Telefone inválido.' });
+      }
+    }
+    if (req.url.includes('/ordens')) {
+      const faltando = validarCamposObrigatorios(body, ['tecnicoId', 'clienteId', 'aparelho', 'tipoAparelho', 'defeito']);
+      if (faltando) return res.status(400).json({ error: `Campo obrigatório: ${faltando}.` });
+    }
+    if (req.url.includes('/estoque')) {
+      const faltando = validarCamposObrigatorios(body, ['nome', 'quantidade', 'estoqueMinimo', 'valorCusto', 'valorVenda', 'categoria']);
+      if (faltando) return res.status(400).json({ error: `Campo obrigatório: ${faltando}.` });
+    }
+  }
+  next();
+});
+
+// 6) Endpoint de relatório agregado (estatísticas do dashboard)
 server.get('/relatorios/resumo', (_req, res) => {
   const db = router.db;
   const ordens = db.get('ordens').value() || [];
@@ -81,7 +143,37 @@ server.get('/relatorios/resumo', (_req, res) => {
   });
 });
 
-// 6) Router principal
+// 7) Estoque abaixo do mínimo
+server.get('/estoque/baixo-estoque', (_req, res) => {
+  const estoque = router.db.get('estoque').value() || [];
+  const baixo = estoque.filter(e => (e.quantidade ?? 0) <= (e.estoqueMinimo ?? 0));
+  res.json(baixo);
+});
+
+// 8) Garantia vencendo (próximos 30 dias) ou já vencida
+server.get('/relatorios/garantia-vencendo', (_req, res) => {
+  const ordens = router.db.get('ordens').value() || [];
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const limite = new Date(hoje);
+  limite.setDate(limite.getDate() + 30);
+
+  const vencendo = ordens.filter(o => {
+    if (!o.garantiaFim) return false;
+    const fim = new Date(o.garantiaFim);
+    fim.setHours(0, 0, 0, 0);
+    return fim >= hoje && fim <= limite;
+  });
+  const expiradas = ordens.filter(o => {
+    if (!o.garantiaFim) return false;
+    const fim = new Date(o.garantiaFim);
+    fim.setHours(0, 0, 0, 0);
+    return fim < hoje;
+  });
+  res.json({ vencendo, expiradas });
+});
+
+// 9) Router principal
 server.use(router);
 
 server.listen(PORT, () => {
