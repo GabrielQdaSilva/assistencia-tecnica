@@ -1,0 +1,19 @@
+{
+  "name": "Prime Assistência",
+  "short_name": "PrimeAssistência",
+  "description": "Sistema de gestão para assistência técnica",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#06b6d4",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "48x48",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

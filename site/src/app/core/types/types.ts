@@ -7,6 +7,16 @@ export interface Funcionario {
   email: string;
   salario?: number;
   senha?: string;
+  historico?: HistoricoFuncionario[];
+}
+
+/** Registro de mudança em funcionário */
+export interface HistoricoFuncionario {
+  campo: string;
+  valorAnterior: string;
+  valorNovo: string;
+  data: string;
+  responsavel: string;
 }
 
 /** Cliente pessoa física ou jurídica */
@@ -20,6 +30,16 @@ export interface Cliente {
   tipo?: 'PF' | 'PJ';
   senha?: string;
   ativo: boolean;
+  historico?: HistoricoCliente[];
+}
+
+/** Registro de mudança em cliente */
+export interface HistoricoCliente {
+  campo: string;
+  valorAnterior: string;
+  valorNovo: string;
+  data: string;
+  responsavel: string;
 }
 
 /** Equipamento vinculado a um cliente */

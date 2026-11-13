@@ -78,6 +78,8 @@ import { AuthService } from '../../core/services/auth.service';
               <span class="sep">·</span>
               <a routerLink="/cadastro">Cadastre-se</a>
             }
+            <span class="sep">·</span>
+            <a routerLink="/esqueci-senha">Esqueci minha senha</a>
           </div>
 
             @if (papel === 'cliente') {

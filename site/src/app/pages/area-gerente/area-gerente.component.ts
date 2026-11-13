@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -13,6 +13,8 @@ import { OrdemServico, Cliente, Funcionario, EstoqueItem, Chamado } from '../../
 import { ChamadosCrudComponent } from '../../components/crud/chamados-crud.component';
 import { FuncionariosCrudComponent } from '../../components/crud/funcionarios-crud.component';
 import { ClientesCrudComponent } from '../../components/crud/clientes-crud.component';
+import { Chart, registerables } from 'chart.js';
+Chart.register(...registerables);
 
 @Component({
   selector: 'app-area-gerente',
@@ -25,6 +27,7 @@ import { ClientesCrudComponent } from '../../components/crud/clientes-crud.compo
           <a class="dash-logo" routerLink="/">Prime <span class="accent">Assistência</span></a>
           <div class="dash-header-right">
             <span class="dash-badge dash-badge-gerente">Gerente</span>
+            <a routerLink="/minha-conta-gerente" class="dash-badge" style="background:var(--surface-hover);color:var(--text);">Minha Conta</a>
             @if (auth.getUser(); as user) {
               <div class="dash-user">
                 <span class="dash-user-name">{{ user.nome }}</span>
@@ -158,6 +161,26 @@ import { ClientesCrudComponent } from '../../components/crud/clientes-crud.compo
                 </div>
               </div>
             }
+          </div>
+
+          <!-- Gráficos -->
+          <div class="dash-row">
+            <div class="dash-col">
+              <div class="section">
+                <h3>OS por Status</h3>
+                <div style="position: relative; height: 260px;">
+                  <canvas #graficoPizza></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="dash-col">
+              <div class="section">
+                <h3>Faturamento por Mês</h3>
+                <div style="position: relative; height: 260px;">
+                  <canvas #graficoBarras></canvas>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Distribuição de Status + Últimas OS -->
@@ -447,6 +470,11 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   aba: 'dashboard' | 'ordens' | 'usuarios' | 'faturamento' | 'chamados' = 'dashboard';
 
+  @ViewChild('graficoPizza') graficoPizzaRef!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('graficoBarras') graficoBarrasRef!: ElementRef<HTMLCanvasElement>;
+  private graficoPizza: Chart | null = null;
+  private graficoBarras: Chart | null = null;
+
   ordens: OrdemServico[] = [];
   funcionarios: Funcionario[] = [];
   clientes: Cliente[] = [];
@@ -503,6 +531,7 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
         this.estoque = r.estoque;
         this.chamados = r.chamados;
         this.calcularKPIs();
+        this.renderGraficos();
         this.filtrarFaturamento();
         this.loading = false;
         this.cdr.detectChanges();
@@ -552,6 +581,47 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
     this.ordensUrgentes = this.ordens.filter(o => o.prioridade === 'Urgente' && o.status !== 'Pronto' && o.status !== 'Entregue');
 
     this.estoqueAlertas = this.estoque.filter(e => (e.quantidade ?? 0) <= (e.estoqueMinimo ?? 0)).slice(0, 5);
+  }
+
+  private renderGraficos() {
+    // Pizza: OS por status
+    const contagem: Record<string, number> = {};
+    for (const o of this.ordens) contagem[o.status] = (contagem[o.status] || 0) + 1;
+    const labels = Object.keys(contagem);
+    const dados = Object.values(contagem);
+    const cores = ['#6b7280', '#f59e0b', '#3b82f6', '#22c55e', '#8b5cf6', '#ec4899'];
+
+    if (this.graficoPizzaRef?.nativeElement) {
+      if (this.graficoPizza) this.graficoPizza.destroy();
+      this.graficoPizza = new Chart(this.graficoPizzaRef.nativeElement, {
+        type: 'pie',
+        data: { labels, datasets: [{ data: dados, backgroundColor: cores.slice(0, labels.length) }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // Barras: faturamento por mês (últimos 6 meses)
+    const meses: string[] = [];
+    const valores: number[] = [];
+    const hoje = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const m = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+      const chave = m.toISOString().slice(0, 7);
+      meses.push(chave);
+      const total = this.ordens
+        .filter(o => o.dataEntrada?.startsWith(chave) && (o.status === 'Pronto' || o.status === 'Entregue'))
+        .reduce((s, o) => s + (o.valorTotal ?? 0), 0);
+      valores.push(total);
+    }
+
+    if (this.graficoBarrasRef?.nativeElement) {
+      if (this.graficoBarras) this.graficoBarras.destroy();
+      this.graficoBarras = new Chart(this.graficoBarrasRef.nativeElement, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Faturamento (R$)', data: valores, backgroundColor: '#06b6d4' }] },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
   }
 
   filtrarFaturamento() {

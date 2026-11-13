@@ -13,10 +13,46 @@ const RECURSOS_GRAVACAO = ['funcionarios', 'clientes', 'equipamentos', 'ordens',
 function validarEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '');
 }
+function validarCpf(d) {
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  let soma = 0, resto;
+  for (let i = 0; i < 9; i++) soma += parseInt(d.charAt(i)) * (10 - i);
+  resto = (soma * 10) % 11;
+  if (resto === 10 || resto === 11) resto = 0;
+  if (resto !== parseInt(d.charAt(9))) return false;
+  soma = 0;
+  for (let i = 0; i < 10; i++) soma += parseInt(d.charAt(i)) * (11 - i);
+  resto = (soma * 10) % 11;
+  if (resto === 10 || resto === 11) resto = 0;
+  return resto === parseInt(d.charAt(10));
+}
+function validarCnpj(d) {
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  let tamanho = d.length - 2;
+  let numeros = d.substring(0, tamanho);
+  const digitos = d.substring(tamanho);
+  let soma = 0, pos = tamanho - 7;
+  for (let i = tamanho; i >= 1; i--) {
+    soma += parseInt(numeros.charAt(tamanho - i)) * pos--;
+    if (pos < 2) pos = 9;
+  }
+  let resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
+  if (resultado !== parseInt(digitos.charAt(0))) return false;
+  tamanho = tamanho + 1;
+  numeros = d.substring(0, tamanho);
+  soma = 0;
+  pos = tamanho - 7;
+  for (let i = tamanho; i >= 1; i--) {
+    soma += parseInt(numeros.charAt(tamanho - i)) * pos--;
+    if (pos < 2) pos = 9;
+  }
+  resultado = soma % 11 < 2 ? 0 : 11 - soma % 11;
+  return resultado === parseInt(digitos.charAt(1));
+}
 function validarCpfCnpj(v, tipo) {
   const d = String(v || '').replace(/\D/g, '');
-  if (tipo === 'PF') return d.length === 11;
-  if (tipo === 'PJ') return d.length === 14;
+  if (tipo === 'PF') return validarCpf(d);
+  if (tipo === 'PJ') return validarCnpj(d);
   return true;
 }
 function validarTelefone(v) {
@@ -173,7 +209,70 @@ server.get('/relatorios/garantia-vencendo', (_req, res) => {
   res.json({ vencendo, expiradas });
 });
 
-// 9) Router principal
+// 9) Soft delete: DELETE marca ativo:false em vez de remover
+server.use((req, res, next) => {
+  if (req.method === 'DELETE' && RECURSOS_GRAVACAO.includes(req.url.split('?')[0].split('/')[1])) {
+    const caminho = req.url.split('?')[0].split('/').filter(Boolean);
+    const recurso = caminho[0];
+    const id = caminho[1];
+    const colecao = router.db.get(recurso);
+    const item = colecao.find({ id: Number(id) }).value();
+    if (!item) return res.status(404).json({ error: 'Não encontrado.' });
+    colecao.find({ id: Number(id) }).assign({ ativo: false, deletadoEm: new Date().toISOString() }).write();
+    return res.status(200).json({ message: `${recurso} #${id} excluído (soft delete).` });
+  }
+  next();
+});
+
+// 10) Filtra registros soft-deletados nos GETs (ativa com ?includeDeleted=true)
+server.use((req, res, next) => {
+  if (req.method === 'GET' && RECURSOS_GRAVACAO.includes(req.url.split('?')[0].split('/')[1]) && !req.query.includeDeleted) {
+    const send = res.send;
+    res.send = function (body) {
+      try {
+        const data = typeof body === 'string' ? JSON.parse(body) : body;
+        const filtrar = (item) => {
+          if (Array.isArray(item)) return item.filter(i => i && i.ativo !== false).map(filtrar);
+          if (item && typeof item === 'object') {
+            const resultado = { ...item };
+            delete resultado.deletadoEm;
+            return resultado;
+          }
+          return item;
+        };
+        return send.call(this, typeof body === 'string' ? JSON.stringify(filtrar(data)) : filtrar(data));
+      } catch { /* ignora parse errors */ }
+      return send.call(this, body);
+    };
+  }
+  next();
+});
+
+// 11) Backup / restaurar do banco
+server.get('/backup/exportar', (_req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.setHeader('Content-Disposition', 'attachment; filename="db-backup.json"');
+  res.send(JSON.stringify(router.db.getState(), null, 2));
+});
+
+server.post('/backup/importar', (req, res) => {
+  const auth = req.headers['authorization'];
+  if (!auth || !auth.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Não autorizado.' });
+  }
+  try {
+    const novoEstado = req.body;
+    if (!novoEstado || typeof novoEstado !== 'object') {
+      return res.status(400).json({ error: 'Corpo inválido. Envie um JSON válido.' });
+    }
+    router.db.setState(novoEstado).write();
+    res.json({ message: 'Banco restaurado com sucesso.' });
+  } catch {
+    res.status(400).json({ error: 'Falha ao restaurar backup.' });
+  }
+});
+
+// 12) Router principal
 server.use(router);
 
 server.listen(PORT, () => {

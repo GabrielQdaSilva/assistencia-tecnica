@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
-import { Funcionario } from '../../core/types/types';
+import { Funcionario, HistoricoFuncionario } from '../../core/types/types';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-funcionarios-crud',
@@ -277,7 +278,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
   `]
 })
 export class FuncionariosCrudComponent implements OnInit, OnDestroy {
-  constructor(private service: FuncionariosService, private cdr: ChangeDetectorRef, private el: ElementRef) {}
+  constructor(private service: FuncionariosService, private cdr: ChangeDetectorRef, private el: ElementRef, public auth: AuthService) {}
 
   itens: Funcionario[] = [];
   showNewForm = false;
@@ -346,9 +347,25 @@ export class FuncionariosCrudComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.erroGeral = '';
     const editando = !!this.editId;
-    const op = editando
-      ? this.service.editar({ ...this.form as Funcionario, id: this.editId! })
-      : this.service.incluir(this.form as Funcionario);
+    const user = this.auth.getUser();
+    const responsavel = user?.nome ?? 'Sistema';
+
+    let op: any;
+    if (editando) {
+      const original = this.itens.find(f => f.id === this.editId);
+      const historico: HistoricoFuncionario[] = [];
+      const campos: (keyof Funcionario)[] = ['nome', 'cargo', 'telefone', 'email', 'salario'];
+      for (const campo of campos) {
+        const ant = String(original?.[campo] ?? '');
+        const novo = String(this.form[campo] ?? '');
+        if (ant !== novo) {
+          historico.push({ campo, valorAnterior: ant, valorNovo: novo, data: new Date().toISOString(), responsavel });
+        }
+      }
+      op = this.service.editar({ ...this.form as Funcionario, id: this.editId!, historico: [...(original?.historico ?? []), ...historico] });
+    } else {
+      op = this.service.incluir(this.form as Funcionario);
+    }
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {

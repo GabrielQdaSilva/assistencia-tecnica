@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/types/types';
+import { Cliente, HistoricoCliente } from '../../core/types/types';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-clientes-crud',
@@ -294,7 +295,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
   `]
 })
 export class ClientesCrudComponent implements OnInit, OnDestroy {
-  constructor(private service: ClientesService, private cdr: ChangeDetectorRef, private el: ElementRef) {}
+  constructor(private service: ClientesService, private cdr: ChangeDetectorRef, private el: ElementRef, public auth: AuthService) {}
 
   todos: Cliente[] = [];
   showNewForm = false;
@@ -390,10 +391,28 @@ export class ClientesCrudComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.erroGeral = '';
     const editando = !!this.editId;
-    const payload: Cliente = { ...this.form as Cliente, ativo: true };
-    const op = editando
-      ? this.service.editar({ ...payload, id: this.editId! })
-      : this.service.incluir(payload);
+    const user = this.auth.getUser();
+    const responsavel = user?.nome ?? 'Sistema';
+
+    // Registra histórico de alterações
+    let op: any;
+    if (editando) {
+      const original = this.todos.find(c => c.id === this.editId);
+      const historico: HistoricoCliente[] = [];
+      const campos: (keyof Cliente)[] = ['nome', 'email', 'telefone', 'cpfCnpj', 'endereco', 'tipo'];
+      for (const campo of campos) {
+        const ant = String(original?.[campo] ?? '');
+        const novo = String(this.form[campo] ?? '');
+        if (ant !== novo) {
+          historico.push({ campo, valorAnterior: ant, valorNovo: novo, data: new Date().toISOString(), responsavel });
+        }
+      }
+      const payload: Cliente = { ...this.form as Cliente, ativo: true, historico: [...(original?.historico ?? []), ...historico] };
+      op = this.service.editar({ ...payload, id: this.editId! });
+    } else {
+      const payload: Cliente = { ...this.form as Cliente, ativo: true };
+      op = this.service.incluir(payload);
+    }
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {

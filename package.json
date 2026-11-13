@@ -6,7 +6,8 @@
     "frontend": "cd site && npx ng serve --open",
     "dev": "bash dev.sh",
     "build:frontend": "cd site && npx ng build",
-    "lint:frontend": "cd site && npx eslint src --ext .ts"
+    "lint:frontend": "cd site && npx eslint src --ext .ts",
+    "test:frontend": "cd site && npx vitest run --config vitest.config.ts"
   },
   "dependencies": {
     "json-server": "0.17.4"
