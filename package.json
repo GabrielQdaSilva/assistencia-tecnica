@@ -4,7 +4,10 @@
   "scripts": {
     "backend": "node backend/server.js",
     "frontend": "cd site && npx ng serve --open",
-    "dev": "bash dev.sh"
+    "dev": "bash dev.sh",
+    "build:frontend": "cd site && npx ng build",
+    "lint:frontend": "cd site && npx eslint src --ext .ts",
+    "test:frontend": "cd site && npx ng test"
   },
   "dependencies": {
     "json-server": "0.17.4"
