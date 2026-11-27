@@ -315,7 +315,7 @@ export class FuncionariosCrudComponent implements OnInit, OnDestroy {
 
   listar() {
     this.listLoading = true;
-    this.service.listar().pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
       next: d => { this.itens = d; this.listLoading = false; this.cdr.detectChanges(); },
       error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
     });
@@ -362,9 +362,9 @@ export class FuncionariosCrudComponent implements OnInit, OnDestroy {
           historico.push({ campo, valorAnterior: ant, valorNovo: novo, data: new Date().toISOString(), responsavel });
         }
       }
-      op = this.service.editar({ ...this.form as Funcionario, id: this.editId!, historico: [...(original?.historico ?? []), ...historico] });
+      op = this.service.update({ ...this.form as Funcionario, id: this.editId!, historico: [...(original?.historico ?? []), ...historico] });
     } else {
-      op = this.service.incluir(this.form as Funcionario);
+      op = this.service.create(this.form as Funcionario);
     }
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
@@ -429,7 +429,7 @@ export class FuncionariosCrudComponent implements OnInit, OnDestroy {
   }
   confirmOk() {
     const f = this.confirm.item; if (!f?.id) return; this.confirm.loading = true;
-    this.service.excluir(f.id).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.delete(f.id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => { this.confirm = { show: false, title: '', text: '', loading: false, item: null }; this.sucesso = 'Funcionário excluído.'; this.cdr.detectChanges(); setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000); this.listar(); },
       error: () => { this.confirm.show = false; this.erroGeral = 'Erro ao excluir.'; this.cdr.detectChanges(); }
     });

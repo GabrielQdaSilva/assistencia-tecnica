@@ -7,7 +7,7 @@ import { takeUntil } from 'rxjs/operators';
 import { ChamadosService } from '../../core/services/chamados.service';
 import { ChamadoMensagensService } from '../../core/services/chamado-mensagens.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Chamado, ChamadoMensagem } from '../../core/types/types';
+import { Chamado, ChamadoMensagem, CreateMensagemRequest } from '../../core/types/api';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -84,7 +84,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
                   <td>{{ ch.id }}</td>
                   <td>{{ ch.descricao }}</td>
                   <td><span class="status-badge" [class]="statusClass(ch.status)">{{ ch.status }}</span></td>
-                  <td>{{ ch.data }}</td>
+                  <td>{{ ch.data | date:'dd/MM/yyyy' }}</td>
                   <td class="actions">
                     <button class="btn-sm btn-blue" (click)="editar(ch)">Editar</button>
                     <button class="btn-sm btn-red" (click)="confirmExcluir(ch)">Excluir</button>
@@ -247,17 +247,20 @@ export class ChamadosCrudComponent implements OnDestroy, OnInit {
 
   listar(): void {
     this.listLoading = true;
-    this.service.listar()
+    this.service.list({ limit: 100 })
       .pipe(takeUntil(this.destroy$))
-      .subscribe((data: Chamado[]) => {
-        this.chamados = data.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
-        this.aplicarFiltros();
-        this.listLoading = false;
-        this.cdr.detectChanges();
-      }, () => {
-        this.erroGeral = 'Erro ao carregar chamados.';
-        this.listLoading = false;
-        this.cdr.detectChanges();
+      .subscribe({
+        next: (response) => {
+          this.chamados = (response.data || []).sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
+          this.aplicarFiltros();
+          this.listLoading = false;
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.erroGeral = 'Erro ao carregar chamados.';
+          this.listLoading = false;
+          this.cdr.detectChanges();
+        }
       });
   }
 
@@ -271,18 +274,21 @@ export class ChamadosCrudComponent implements OnDestroy, OnInit {
   }
 
   carregarMensagens(chamadoId: number): void {
-    this.msgService.listarPorChamado(chamadoId)
+    this.msgService.listByChamado(chamadoId)
       .pipe(takeUntil(this.destroy$))
-      .subscribe((msgs: ChamadoMensagem[]) => {
-        this.mensagens = msgs.sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
-        this.cdr.detectChanges();
-        setTimeout(() => {
-          const el = document.querySelector('.conversa-thread');
-          if (el) el.scrollTop = el.scrollHeight;
-        }, 50);
-      }, () => {
-        this.erro = 'Erro ao carregar mensagens.';
-        this.cdr.detectChanges();
+      .subscribe({
+        next: (msgs: ChamadoMensagem[]) => {
+          this.mensagens = msgs.sort((a, b) => new Date(a.data).getTime() - new Date(b.data).getTime());
+          this.cdr.detectChanges();
+          setTimeout(() => {
+            const el = document.querySelector('.conversa-thread');
+            if (el) el.scrollTop = el.scrollHeight;
+          }, 50);
+        },
+        error: () => {
+          this.erro = 'Erro ao carregar mensagens.';
+          this.cdr.detectChanges();
+        }
       });
   }
 
@@ -323,27 +329,32 @@ export class ChamadosCrudComponent implements OnDestroy, OnInit {
     }
     this.loading = true;
     this.erroGeral = '';
-    const payload: Partial<Chamado> = {
+    const payload = {
       descricao: this.form.descricao,
       status: (this.form.status || 'Aberto') as 'Aberto' | 'Em Andamento' | 'Resolvido' | 'Fechado',
       observacoes: this.form.observacoes || '',
-      data: new Date().toISOString(),
+      clienteId: 1, // TODO: get from form or user context
+      equipamentoId: 1, // TODO: get from form
     };
-    const op = this.editId
-      ? this.service.editar({ ...payload, id: this.editId } as Chamado)
-      : this.service.incluir(payload as Chamado);
 
-    op.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.loading = false;
-      this.cancelar();
-      this.sucesso = 'Chamado salvo.';
-      this.cdr.detectChanges();
-      setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
-      this.listar();
-    }, () => {
-      this.loading = false;
-      this.erroGeral = 'Erro ao salvar.';
-      this.cdr.detectChanges();
+    const op = this.editId
+      ? this.service.update(this.editId, payload)
+      : this.service.create(payload);
+
+    op.pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.loading = false;
+        this.cancelar();
+        this.sucesso = 'Chamado salvo.';
+        this.cdr.detectChanges();
+        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
+        this.listar();
+      },
+      error: () => {
+        this.loading = false;
+        this.erroGeral = 'Erro ao salvar.';
+        this.cdr.detectChanges();
+      }
     });
   }
 
@@ -380,18 +391,21 @@ export class ChamadosCrudComponent implements OnDestroy, OnInit {
     const ch = this.confirm.item;
     if (!ch || !ch.id) return;
     this.confirm.loading = true;
-    this.service.excluir(ch.id)
+    this.service.delete(ch.id)
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.confirm = { show: false, title: '', text: '', loading: false, item: null };
-        this.sucesso = 'Chamado excluído.';
-        this.cdr.detectChanges();
-        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
-        this.listar();
-      }, () => {
-        this.confirm.show = false;
-        this.erroGeral = 'Erro ao excluir chamado.';
-        this.cdr.detectChanges();
+      .subscribe({
+        next: () => {
+          this.confirm = { show: false, title: '', text: '', loading: false, item: null };
+          this.sucesso = 'Chamado excluído.';
+          this.cdr.detectChanges();
+          setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
+          this.listar();
+        },
+        error: () => {
+          this.confirm.show = false;
+          this.erroGeral = 'Erro ao excluir chamado.';
+          this.cdr.detectChanges();
+        }
       });
   }
 
@@ -422,36 +436,35 @@ export class ChamadosCrudComponent implements OnDestroy, OnInit {
   }
 
   responder() {
-    const texto = this.replyTexto.trim();
-    if (!texto || !this.editando?.id) return;
-    const user = this.auth.getUser();
-    if (!user) return;
+      const texto = this.replyTexto.trim();
+      if (!texto || !this.editando?.id) return;
+      const user = this.auth.getUser();
+      if (!user) return;
 
-    this.sendingReply = true;
-    const msg: ChamadoMensagem = {
-      chamadoId: this.editando.id,
-      remetente: user.papel as 'tecnico' | 'gerente',
-      remetenteNome: user.nome,
-      texto,
-      data: new Date().toISOString(),
-    };
+      this.sendingReply = true;
+      const msg: CreateMensagemRequest = {
+        ordemId: this.editando.id,
+        remetente: user.papel as 'tecnico' | 'cliente',
+        remetenteNome: user.nome,
+        texto,
+      };
 
-    this.msgService.incluir(msg).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => {
-        this.replyTexto = '';
-        this.sendingReply = false;
-        this.carregarMensagens(this.editando!.id!);
-        this.sucesso = 'Resposta enviada.';
-        this.cdr.detectChanges();
-        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
-      },
-      error: () => {
-        this.erro = 'Erro ao enviar resposta.';
-        this.sendingReply = false;
-        this.cdr.detectChanges();
-      }
-    });
-  }
+      this.msgService.create(msg).pipe(takeUntil(this.destroy$)).subscribe({
+        next: () => {
+          this.replyTexto = '';
+          this.sendingReply = false;
+          this.carregarMensagens(this.editando!.id!);
+          this.sucesso = 'Resposta enviada.';
+          this.cdr.detectChanges();
+          setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
+        },
+        error: () => {
+          this.erro = 'Erro ao enviar resposta.';
+          this.sendingReply = false;
+          this.cdr.detectChanges();
+        }
+      });
+    }
 
   salvarStatus() {
     if (!this.editando?.id) return;
@@ -463,7 +476,7 @@ export class ChamadosCrudComponent implements OnDestroy, OnInit {
       observacoes: this.form.observacoes || '',
     };
 
-    this.service.editar(payload).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.update(payload.id, payload).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.saving = false;
         this.sucesso = `Chamado #${payload.id} atualizado para "${payload.status}".`;

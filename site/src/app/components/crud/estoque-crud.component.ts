@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { EstoqueService } from '../../core/services/estoque.service';
-import { EstoqueItem } from '../../core/types/types';
+import { EstoqueItem, CreateEstoqueRequest, UpdateEstoqueRequest } from '../../core/types/api';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -349,7 +349,7 @@ export class EstoqueCrudComponent implements OnInit, OnDestroy {
 
   listar() {
     this.listLoading = true;
-    this.service.listar().pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
       next: d => { this.itens = d; this.listLoading = false; this.cdr.detectChanges(); },
       error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
     });
@@ -386,8 +386,8 @@ export class EstoqueCrudComponent implements OnInit, OnDestroy {
       categoria: this.form.categoria!
     };
     const op = this.editId
-      ? this.service.editar({ ...payload, id: this.editId })
-      : this.service.incluir(payload);
+      ? this.service.update({ ...payload, id: this.editId })
+      : this.service.create(payload);
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
@@ -439,7 +439,7 @@ export class EstoqueCrudComponent implements OnInit, OnDestroy {
   }
   confirmOk() {
     const p = this.confirm.item; if (!p?.id) return; this.confirm.loading = true;
-    this.service.excluir(p.id).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.delete(p.id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => { this.confirm = { show: false, title: '', text: '', loading: false, item: null }; this.sucesso = 'Peça excluída.'; this.cdr.detectChanges(); setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000); this.listar(); },
       error: () => { this.confirm.show = false; this.erroGeral = 'Erro ao excluir.'; this.cdr.detectChanges(); }
     });

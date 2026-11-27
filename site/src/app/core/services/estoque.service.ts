@@ -1,32 +1,48 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { EstoqueItem } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  EstoqueItem,
+  CreateEstoqueRequest,
+  UpdateEstoqueRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class EstoqueService {
-  private readonly API = `${environment.apiUrl}/estoque`;
+  private readonly baseUrl = `${environment.apiUrl}/api/estoque`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<EstoqueItem[]> {
-    return this.http.get<EstoqueItem[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<EstoqueItem>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<EstoqueItem>>(this.baseUrl, { params: httpParams });
   }
 
-  buscarPorId(id: number | string): Observable<EstoqueItem> {
-    return this.http.get<EstoqueItem>(`${this.API}/${id}`).pipe(catchError(() => of({} as EstoqueItem)));
+  getLowStock(): Observable<EstoqueItem[]> {
+    return this.http.get<EstoqueItem[]>(`${this.baseUrl}/baixo-estoque`);
   }
 
-  incluir(item: EstoqueItem): Observable<EstoqueItem> {
-    return this.http.post<EstoqueItem>(this.API, item).pipe(catchError(() => of({} as EstoqueItem)));
+  getById(id: number): Observable<EstoqueItem> {
+    return this.http.get<EstoqueItem>(`${this.baseUrl}/${id}`);
   }
 
-  editar(item: EstoqueItem): Observable<EstoqueItem> {
-    return this.http.put<EstoqueItem>(`${this.API}/${item.id}`, item).pipe(catchError(() => of({} as EstoqueItem)));
+  create(data: CreateEstoqueRequest): Observable<EstoqueItem> {
+    return this.http.post<EstoqueItem>(this.baseUrl, data);
   }
 
-  excluir(id: number | string): Observable<EstoqueItem> {
-    return this.http.delete<EstoqueItem>(`${this.API}/${id}`).pipe(catchError(() => of({} as EstoqueItem)));
+  update(id: number, data: UpdateEstoqueRequest): Observable<EstoqueItem> {
+    return this.http.patch<EstoqueItem>(`${this.baseUrl}/${id}`, data);
+  }
+
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
 }

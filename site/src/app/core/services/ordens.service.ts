@@ -1,36 +1,48 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { OrdemServico } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  OrdemServico,
+  CreateOrdemRequest,
+  UpdateOrdemRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class OrdensService {
-  private readonly API = `${environment.apiUrl}/ordens`;
+  private readonly baseUrl = `${environment.apiUrl}/api/ordens`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<OrdemServico[]> {
-    return this.http.get<OrdemServico[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<OrdemServico>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<OrdemServico>>(this.baseUrl, { params: httpParams });
   }
 
-  listarPorCliente(clienteId: number): Observable<OrdemServico[]> {
-    return this.http.get<OrdemServico[]>(`${this.API}?clienteId=${clienteId}`).pipe(catchError(() => of([])));
+  listByCliente(clienteId: number): Observable<OrdemServico[]> {
+    return this.http.get<OrdemServico[]>(`${this.baseUrl}?clienteId=${clienteId}`);
   }
 
-  buscarPorId(id: number | string): Observable<OrdemServico> {
-    return this.http.get<OrdemServico>(`${this.API}/${id}`).pipe(catchError(() => of({} as OrdemServico)));
+  getById(id: number): Observable<OrdemServico> {
+    return this.http.get<OrdemServico>(`${this.baseUrl}/${id}`);
   }
 
-  incluir(ordem: OrdemServico): Observable<OrdemServico> {
-    return this.http.post<OrdemServico>(this.API, ordem).pipe(catchError(() => of({} as OrdemServico)));
+  create(data: CreateOrdemRequest): Observable<OrdemServico> {
+    return this.http.post<OrdemServico>(this.baseUrl, data);
   }
 
-  editar(ordem: OrdemServico): Observable<OrdemServico> {
-    return this.http.put<OrdemServico>(`${this.API}/${ordem.id}`, ordem).pipe(catchError(() => of({} as OrdemServico)));
+  update(id: number, data: UpdateOrdemRequest): Observable<OrdemServico> {
+    return this.http.patch<OrdemServico>(`${this.baseUrl}/${id}`, data);
   }
 
-  excluir(id: number | string): Observable<OrdemServico> {
-    return this.http.delete<OrdemServico>(`${this.API}/${id}`).pipe(catchError(() => of({} as OrdemServico)));
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
 }

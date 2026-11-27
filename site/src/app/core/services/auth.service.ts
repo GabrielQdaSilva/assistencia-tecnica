@@ -1,99 +1,71 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, map, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Funcionario, Cliente } from '../types/types';
+import { BehaviorSubject, Observable, tap, catchError, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  LoginRequest,
+  LoginResponse,
+  RefreshTokenRequest,
+  RefreshTokenResponse,
+  Funcionario
+} from '../types/api';
 
 export type Papel = 'funcionario' | 'cliente' | 'gerente';
 
-/** Usuário autenticado */
 export interface AuthUser {
   id: number;
   nome: string;
   papel: Papel;
   cargo?: string;
+  email?: string;
 }
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private userSubject = new BehaviorSubject<AuthUser | null>(null);
-  private loginAttempts = 0;
-  private readonly MAX_ATTEMPTS = 5;
-  private readonly LOCKOUT_MS = 60000;
+  private accessTokenSubject = new BehaviorSubject<string | null>(null);
+  private refreshTokenSubject = new BehaviorSubject<string | null>(null);
 
   user$ = this.userSubject.asObservable();
+  accessToken$ = this.accessTokenSubject.asObservable();
+  refreshToken$ = this.refreshTokenSubject.asObservable();
+
+  private readonly TOKEN_KEY = 'access_token';
+  private readonly REFRESH_KEY = 'refresh_token';
+  private readonly USER_KEY = 'auth_user';
 
   constructor(private http: HttpClient) {
-    const saved = localStorage.getItem('auth_user');
-    if (saved) {
-      try { this.userSubject.next(JSON.parse(saved)); } catch { localStorage.removeItem('auth_user'); }
+    this.loadFromStorage();
+  }
+
+  private loadFromStorage(): void {
+    const accessToken = localStorage.getItem(this.TOKEN_KEY);
+    const refreshToken = localStorage.getItem(this.REFRESH_KEY);
+    const user = localStorage.getItem(this.USER_KEY);
+
+    if (accessToken) this.accessTokenSubject.next(accessToken);
+    if (refreshToken) this.refreshTokenSubject.next(refreshToken);
+    if (user) {
+      try {
+        this.userSubject.next(JSON.parse(user));
+      } catch {
+        this.clearStorage();
+      }
     }
   }
 
-  /** Autentica funcionário por email + senha */
-  loginFuncionario(email: string, senha: string): Observable<AuthUser | null> {
-    if (this.isLocked()) {
-      return new Observable(sub => sub.next(null));
-    }
-    return this.http.get<Funcionario[]>(`${environment.apiUrl}/funcionarios?email=${encodeURIComponent(email)}`).pipe(
-      catchError(() => of([] as Funcionario[])),
-      map(list => {
-        const found = list.find(f => f.senha === senha);
-        if (!found || !found.id) {
-          this.registrarTentativa();
-          return null;
-        }
-        this.loginAttempts = 0;
-        const papel = found.cargo?.toLowerCase() === 'gerente' ? 'gerente' : 'funcionario';
-        const user: AuthUser = { id: found.id, nome: found.nome, papel: papel as Papel, cargo: found.cargo };
-        localStorage.setItem('auth_user', JSON.stringify(user));
-        this.userSubject.next(user);
-        return user;
-      })
-    );
+  private clearStorage(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.REFRESH_KEY);
+    localStorage.removeItem(this.USER_KEY);
   }
 
-  /** Autentica cliente por email + senha */
-  loginCliente(email: string, senha: string): Observable<AuthUser | null> {
-    if (this.isLocked()) {
-      return new Observable(sub => sub.next(null));
-    }
-    return this.http.get<Cliente[]>(`${environment.apiUrl}/clientes?email=${encodeURIComponent(email)}`).pipe(
-      catchError(() => of([] as Cliente[])),
-      map(list => {
-        const found = list.find(c => c.senha === senha && c.ativo);
-        if (!found || !found.id) {
-          this.registrarTentativa();
-          return null;
-        }
-        this.loginAttempts = 0;
-        const user: AuthUser = { id: found.id, nome: found.nome, papel: 'cliente' };
-        localStorage.setItem('auth_user', JSON.stringify(user));
-        this.userSubject.next(user);
-        return user;
-      })
-    );
+  getAccessToken(): string | null {
+    return this.accessTokenSubject.value;
   }
 
-  private isLocked(): boolean {
-    return this.loginAttempts >= this.MAX_ATTEMPTS;
-  }
-
-  private registrarTentativa(): void {
-    this.loginAttempts++;
-    if (this.isLocked()) {
-      setTimeout(() => this.loginAttempts = 0, this.LOCKOUT_MS);
-    }
-  }
-
-  getAttemptsRestantes(): number {
-    return Math.max(0, this.MAX_ATTEMPTS - this.loginAttempts);
-  }
-
-  logout(): void {
-    localStorage.removeItem('auth_user');
-    this.userSubject.next(null);
+  getRefreshToken(): string | null {
+    return this.refreshTokenSubject.value;
   }
 
   getUser(): AuthUser | null {
@@ -101,7 +73,7 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return this.userSubject.value !== null;
+    return this.userSubject.value !== null && this.accessTokenSubject.value !== null;
   }
 
   isCliente(): boolean {
@@ -119,5 +91,75 @@ export class AuthService {
   isFuncionarioOuGerente(): boolean {
     const p = this.userSubject.value?.papel;
     return p === 'funcionario' || p === 'gerente';
+  }
+
+  /** Login funcionário via JWT */
+  loginFuncionario(email: string, senha: string): Observable<AuthUser | null> {
+    const payload: LoginRequest = { email, senha };
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/api/auth/login`, payload).pipe(
+      tap(response => this.setSession(response)),
+      catchError(() => {
+        this.clearStorage();
+        this.userSubject.next(null);
+        return of(null);
+      }),
+      map(response => this.mapUserFromResponse(response))
+    );
+  }
+
+  /** Login cliente - backend usa mesma endpoint */
+  loginCliente(email: string, senha: string): Observable<AuthUser | null> {
+    return this.loginFuncionario(email, senha);
+  }
+
+  /** Refresh access token */
+  refreshToken(): Observable<RefreshTokenResponse> {
+    const refreshToken = this.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
+
+    const payload: RefreshTokenRequest = { refreshToken };
+    return this.http.post<RefreshTokenResponse>(`${environment.apiUrl}/api/auth/refresh`, payload).pipe(
+      tap(response => {
+        this.accessTokenSubject.next(response.accessToken);
+        this.refreshTokenSubject.next(response.refreshToken);
+        localStorage.setItem(this.TOKEN_KEY, response.accessToken);
+        localStorage.setItem(this.REFRESH_KEY, response.refreshToken);
+      })
+    );
+  }
+
+  /** Get current user profile */
+  me(): Observable<Funcionario> {
+    return this.http.get<Funcionario>(`${environment.apiUrl}/api/auth/me`);
+  }
+
+  private setSession(response: LoginResponse): void {
+    this.accessTokenSubject.next(response.accessToken);
+    this.refreshTokenSubject.next(response.refreshToken);
+    localStorage.setItem(this.TOKEN_KEY, response.accessToken);
+    localStorage.setItem(this.REFRESH_KEY, response.refreshToken);
+  }
+
+  private mapUserFromResponse(response: LoginResponse): AuthUser {
+    const papel = response.user.cargo?.toLowerCase() === 'gerente' ? 'gerente' : 'funcionario';
+    const user: AuthUser = {
+      id: response.user.id,
+      nome: response.user.nome,
+      papel: papel as Papel,
+      cargo: response.user.cargo,
+      email: response.user.email
+    };
+    this.userSubject.next(user);
+    localStorage.setItem(this.USER_KEY, JSON.stringify(user));
+    return user;
+  }
+
+  logout(): void {
+    this.clearStorage();
+    this.userSubject.next(null);
+    this.accessTokenSubject.next(null);
+    this.refreshTokenSubject.next(null);
   }
 }

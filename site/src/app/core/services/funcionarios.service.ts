@@ -1,32 +1,44 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Funcionario } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  Funcionario,
+  CreateFuncionarioRequest,
+  UpdateFuncionarioRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class FuncionariosService {
-  private readonly API = `${environment.apiUrl}/funcionarios`;
+  private readonly baseUrl = `${environment.apiUrl}/api/funcionarios`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<Funcionario[]> {
-    return this.http.get<Funcionario[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<Funcionario>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<Funcionario>>(this.baseUrl, { params: httpParams });
   }
 
-  buscarPorId(id: number | string): Observable<Funcionario> {
-    return this.http.get<Funcionario>(`${this.API}/${id}`).pipe(catchError(() => of({} as Funcionario)));
+  getById(id: number): Observable<Funcionario> {
+    return this.http.get<Funcionario>(`${this.baseUrl}/${id}`);
   }
 
-  incluir(funcionario: Funcionario): Observable<Funcionario> {
-    return this.http.post<Funcionario>(this.API, funcionario).pipe(catchError(() => of({} as Funcionario)));
+  create(data: CreateFuncionarioRequest): Observable<Funcionario> {
+    return this.http.post<Funcionario>(this.baseUrl, data);
   }
 
-  editar(funcionario: Funcionario): Observable<Funcionario> {
-    return this.http.put<Funcionario>(`${this.API}/${funcionario.id}`, funcionario).pipe(catchError(() => of({} as Funcionario)));
+  update(id: number, data: UpdateFuncionarioRequest): Observable<Funcionario> {
+    return this.http.patch<Funcionario>(`${this.baseUrl}/${id}`, data);
   }
 
-  excluir(id: number | string): Observable<Funcionario> {
-    return this.http.delete<Funcionario>(`${this.API}/${id}`).pipe(catchError(() => of({} as Funcionario)));
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
 }

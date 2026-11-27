@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { hashPassword } from '../src/lib/auth.js'
+import 'dotenv/config'
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! })
 const prisma = new PrismaClient({ adapter })
@@ -10,77 +11,57 @@ async function main() {
 
   const senhaPadrao = await hashPassword('1234')
 
-  const funcionarios = await Promise.all([
-    prisma.funcionario.upsert({
-      where: { email: 'joao@email.com' },
+  const funcionarios = []
+  for (const data of [
+    { nome: 'João Silva', cargo: 'Técnico', telefone: '11999999999', email: 'joao@email.com', salario: 3200 },
+    { nome: 'Maria Souza', cargo: 'Atendente', telefone: '11988888888', email: 'maria@email.com', salario: 2800 },
+    { nome: 'Fulano', cargo: 'Montador', telefone: '11222333444', email: 'fulano@email.com', salario: 2500 },
+    { nome: 'Beltrano', cargo: 'Técnico', telefone: '11222322332', email: 'beltrano@email.com', salario: 3200 },
+    { nome: 'Admin', cargo: 'Gerente', telefone: '11900000000', email: 'admin@email.com', salario: 8000 },
+  ]) {
+    const f = await prisma.funcionario.upsert({
+      where: { email: data.email },
       update: {},
-      create: { nome: 'João Silva', cargo: 'Técnico', telefone: '11999999999', email: 'joao@email.com', salario: 3200, senhaHash: senhaPadrao },
-    }),
-    prisma.funcionario.upsert({
-      where: { email: 'maria@email.com' },
-      update: {},
-      create: { nome: 'Maria Souza', cargo: 'Atendente', telefone: '11988888888', email: 'maria@email.com', salario: 2800, senhaHash: senhaPadrao },
-    }),
-    prisma.funcionario.upsert({
-      where: { email: 'fulano@email.com' },
-      update: {},
-      create: { nome: 'Fulano', cargo: 'Montador', telefone: '11222333444', email: 'fulano@email.com', salario: 2500, senhaHash: senhaPadrao },
-    }),
-    prisma.funcionario.upsert({
-      where: { email: 'beltrano@email.com' },
-      update: {},
-      create: { nome: 'Beltrano', cargo: 'Técnico', telefone: '11222322332', email: 'beltrano@email.com', salario: 3200, senhaHash: senhaPadrao },
-    }),
-    prisma.funcionario.upsert({
-      where: { email: 'admin@email.com' },
-      update: {},
-      create: { nome: 'Admin', cargo: 'Gerente', telefone: '11900000000', email: 'admin@email.com', salario: 8000, senhaHash: senhaPadrao },
-    }),
-  ])
+      create: { ...data, senhaHash: senhaPadrao },
+    })
+    funcionarios.push(f)
+  }
 
-  const clientes = await Promise.all([
-    prisma.cliente.upsert({
-      where: { email: 'carlos@email.com' },
+  const clientes = []
+  for (const data of [
+    { nome: 'Carlos Santos', email: 'carlos@email.com', telefone: '11977777777', cpfCnpj: '12345678901', tipo: 'PF', endereco: 'Rua A, 123', cep: '01000000', cidade: 'São Paulo', estado: 'SP' },
+    { nome: 'Ana Oliveira', email: 'ana@email.com', telefone: '11966666666', cpfCnpj: '98765432100', tipo: 'PF', endereco: 'Av. B, 456', cep: '02000000', cidade: 'São Paulo', estado: 'SP' },
+  ]) {
+    const c = await prisma.cliente.upsert({
+      where: { email: data.email },
       update: {},
-      create: { nome: 'Carlos Santos', email: 'carlos@email.com', telefone: '11977777777', cpfCnpj: '12345678901', tipo: 'PF', endereco: 'Rua A, 123', cep: '01000000', cidade: 'São Paulo', estado: 'SP' },
-    }),
-    prisma.cliente.upsert({
-      where: { email: 'ana@email.com' },
-      update: {},
-      create: { nome: 'Ana Oliveira', email: 'ana@email.com', telefone: '11966666666', cpfCnpj: '98765432100', tipo: 'PF', endereco: 'Av. B, 456', cep: '02000000', cidade: 'São Paulo', estado: 'SP' },
-    }),
-  ])
+      create: data,
+    })
+    clientes.push(c)
+  }
 
-  const equipamentos = await Promise.all([
-    prisma.equipamento.upsert({
-      where: { numeroSerie: 'SN123456' },
+  const equipamentos = []
+  for (const data of [
+    { clienteId: clientes[0].id, tipo: 'Smartphone', marca: 'Apple', modelo: 'iPhone 12', numeroSerie: 'SN123456', defeito: 'Tela quebrada' },
+    { clienteId: clientes[1].id, tipo: 'Notebook', marca: 'Dell', modelo: 'Inspiron 15', numeroSerie: 'SN789012', defeito: 'Não liga' },
+  ]) {
+    const e = await prisma.equipamento.upsert({
+      where: { numeroSerie: data.numeroSerie },
       update: {},
-      create: { clienteId: clientes[0].id, tipo: 'Smartphone', marca: 'Apple', modelo: 'iPhone 12', numeroSerie: 'SN123456', defeito: 'Tela quebrada' },
-    }),
-    prisma.equipamento.upsert({
-      where: { numeroSerie: 'SN789012' },
-      update: {},
-      create: { clienteId: clientes[1].id, tipo: 'Notebook', marca: 'Dell', modelo: 'Inspiron 15', numeroSerie: 'SN789012', defeito: 'Não liga' },
-    }),
-  ])
+      create: data,
+    })
+    equipamentos.push(e)
+  }
 
-  const estoque = await Promise.all([
-    prisma.estoque.upsert({
-      where: { id: 1 },
-      update: {},
-      create: { nome: 'Tela iPhone 12', descricao: 'Display completo', quantidade: 10, estoqueMinimo: 3, valorCusto: 150, valorVenda: 350, categoria: 'Peças', fornecedor: 'Fornecedor A', localizacao: 'A1' },
-    }),
-    prisma.estoque.upsert({
-      where: { id: 2 },
-      update: {},
-      create: { nome: 'Bateria iPhone 12', descricao: 'Bateria original', quantidade: 5, estoqueMinimo: 2, valorCusto: 80, valorVenda: 200, categoria: 'Peças', fornecedor: 'Fornecedor A', localizacao: 'A2' },
-    }),
-    prisma.estoque.upsert({
-      where: { id: 3 },
-      update: {},
-      create: { nome: 'Carregador Dell 65W', descricao: 'Carregador original', quantidade: 8, estoqueMinimo: 2, valorCusto: 60, valorVenda: 150, categoria: 'Acessórios', fornecedor: 'Fornecedor B', localizacao: 'B1' },
-    }),
-  ])
+  const estoque = []
+  for (const data of [
+    { nome: 'Tela iPhone 12', descricao: 'Display completo', quantidade: 10, estoqueMinimo: 3, valorCusto: 150, valorVenda: 350, categoria: 'Peças', fornecedor: 'Fornecedor A', localizacao: 'A1' },
+    { nome: 'Bateria iPhone 12', descricao: 'Bateria original', quantidade: 5, estoqueMinimo: 2, valorCusto: 80, valorVenda: 200, categoria: 'Peças', fornecedor: 'Fornecedor A', localizacao: 'A2' },
+    { nome: 'Carregador Dell 65W', descricao: 'Carregador original', quantidade: 8, estoqueMinimo: 2, valorCusto: 60, valorVenda: 150, categoria: 'Acessórios', fornecedor: 'Fornecedor B', localizacao: 'B1' },
+  ]) {
+    const e = await prisma.estoque.create({ data })
+    estoque.push(e)
+  }
 
   const ordem = await prisma.ordemServico.create({
     data: {

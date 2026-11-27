@@ -1,30 +1,30 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { ChamadoMensagem } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ChamadoMensagem, CreateMensagemRequest, PaginatedResponse, ListQueryParams } from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class ChamadoMensagensService {
-  private readonly API = `${environment.apiUrl}/chamado-mensagens`;
+  private readonly baseUrl = `${environment.apiUrl}/api/mensagens`;
+
   constructor(private http: HttpClient) {}
 
-  listarTodas(): Observable<ChamadoMensagem[]> {
-    return this.http.get<ChamadoMensagem[]>(this.API).pipe(
-      catchError(() => of([]))
-    );
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<ChamadoMensagem>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<ChamadoMensagem>>(this.baseUrl, { params: httpParams });
   }
 
-  listarPorChamado(chamadoId: number): Observable<ChamadoMensagem[]> {
-    return this.http.get<ChamadoMensagem[]>(`${this.API}?chamadoId=${chamadoId}`).pipe(
-      catchError(() => of([]))
-    );
+  listByChamado(chamadoId: number): Observable<ChamadoMensagem[]> {
+    return this.http.get<ChamadoMensagem[]>(`${this.baseUrl}?ordemId=${chamadoId}`);
   }
 
-  incluir(m: ChamadoMensagem): Observable<ChamadoMensagem> {
-    return this.http.post<ChamadoMensagem>(this.API, m).pipe(
-      catchError(() => of({} as ChamadoMensagem))
-    );
+  create(data: CreateMensagemRequest): Observable<ChamadoMensagem> {
+    return this.http.post<ChamadoMensagem>(this.baseUrl, data);
   }
 }

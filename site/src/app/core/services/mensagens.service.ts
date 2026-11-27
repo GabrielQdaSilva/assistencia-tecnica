@@ -1,24 +1,39 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Mensagem } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  Mensagem,
+  CreateMensagemRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class MensagensService {
-  private readonly API = `${environment.apiUrl}/mensagens`;
+  private readonly baseUrl = `${environment.apiUrl}/api/mensagens`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<Mensagem[]> {
-    return this.http.get<Mensagem[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<Mensagem>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<Mensagem>>(this.baseUrl, { params: httpParams });
   }
 
-  listarPorOrdem(ordemId: number): Observable<Mensagem[]> {
-    return this.http.get<Mensagem[]>(`${this.API}?ordemId=${ordemId}`).pipe(catchError(() => of([])));
+  listByOrdem(ordemId: number): Observable<Mensagem[]> {
+    return this.http.get<Mensagem[]>(`${this.baseUrl}?ordemId=${ordemId}`);
   }
 
-  incluir(m: Mensagem): Observable<Mensagem> {
-    return this.http.post<Mensagem>(this.API, m).pipe(catchError(() => of({} as Mensagem)));
+  create(data: CreateMensagemRequest): Observable<Mensagem> {
+    return this.http.post<Mensagem>(this.baseUrl, data);
+  }
+
+  markAsRead(id: number): Observable<Mensagem> {
+    return this.http.patch<Mensagem>(`${this.baseUrl}/${id}/lida`, {});
   }
 }

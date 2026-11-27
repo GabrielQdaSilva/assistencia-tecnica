@@ -1,36 +1,48 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Equipamento } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  Equipamento,
+  CreateEquipamentoRequest,
+  UpdateEquipamentoRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class EquipamentosService {
-  private readonly API = `${environment.apiUrl}/equipamentos`;
+  private readonly baseUrl = `${environment.apiUrl}/api/equipamentos`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<Equipamento[]> {
-    return this.http.get<Equipamento[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<Equipamento>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<Equipamento>>(this.baseUrl, { params: httpParams });
   }
 
-  listarPorCliente(clienteId: number): Observable<Equipamento[]> {
-    return this.http.get<Equipamento[]>(`${this.API}?clienteId=${clienteId}`).pipe(catchError(() => of([])));
+  listByCliente(clienteId: number): Observable<Equipamento[]> {
+    return this.http.get<Equipamento[]>(`${this.baseUrl}?clienteId=${clienteId}`);
   }
 
-  buscarPorId(id: number | string): Observable<Equipamento> {
-    return this.http.get<Equipamento>(`${this.API}/${id}`).pipe(catchError(() => of({} as Equipamento)));
+  getById(id: number): Observable<Equipamento> {
+    return this.http.get<Equipamento>(`${this.baseUrl}/${id}`);
   }
 
-  incluir(item: Equipamento): Observable<Equipamento> {
-    return this.http.post<Equipamento>(this.API, item).pipe(catchError(() => of({} as Equipamento)));
+  create(data: CreateEquipamentoRequest): Observable<Equipamento> {
+    return this.http.post<Equipamento>(this.baseUrl, data);
   }
 
-  editar(item: Equipamento): Observable<Equipamento> {
-    return this.http.put<Equipamento>(`${this.API}/${item.id}`, item).pipe(catchError(() => of({} as Equipamento)));
+  update(id: number, data: UpdateEquipamentoRequest): Observable<Equipamento> {
+    return this.http.patch<Equipamento>(`${this.baseUrl}/${id}`, data);
   }
 
-  excluir(id: number | string): Observable<Equipamento> {
-    return this.http.delete<Equipamento>(`${this.API}/${id}`).pipe(catchError(() => of({} as Equipamento)));
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
 }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { EquipamentosService } from '../../core/services/equipamentos.service';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Equipamento, Cliente } from '../../core/types/types';
+import { Equipamento, Cliente, CreateEquipamentoRequest, UpdateEquipamentoRequest } from '../../core/types/api';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 
 @Component({
@@ -44,12 +44,12 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
           </label>
           <label class="field">
             <span class="field-label">Nº Série</span>
-            <input [(ngModel)]="form.serial" placeholder="Nº Série" class="inp" [class.inp-error]="formErrors['serial']"/>
+            <input [(ngModel)]="form.numeroSerie" placeholder="Nº Série" class="inp" [class.inp-error]="formErrors['serial']"/>
             @if (formErrors['serial']) { <span class="field-error">{{ formErrors['serial'] }}</span> }
           </label>
           <label class="field">
             <span class="field-label">IMEI / Patrimônio</span>
-            <input [(ngModel)]="form.imei" placeholder="IMEI / Patrimônio" class="inp" [class.inp-error]="formErrors['imei']"/>
+            <input [(ngModel)]="form.observacoes" placeholder="IMEI / Patrimônio" class="inp" [class.inp-error]="formErrors['imei']"/>
             @if (formErrors['imei']) { <span class="field-error">{{ formErrors['imei'] }}</span> }
           </label>
         </div>
@@ -70,9 +70,9 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
       <h3>Consultar</h3>
       <div class="scope-buttons">
         <button class="scope-btn" [class.active]="campo === 'id'" (click)="campo='id'">ID</button>
-        <button class="scope-btn" [class.active]="campo === 'serial'" (click)="campo='serial'">Nº Série</button>
+        <button class="scope-btn" [class.active]="campo === 'numeroSerie'" (click)="campo='serial'">Nº Série</button>
         <button class="scope-btn" [class.active]="campo === 'imei'" (click)="campo='imei'">IMEI</button>
-        <button class="scope-btn" [class.active]="campo === 'clienteNome'" (click)="campo='clienteNome'">Cliente</button>
+        <button class="scope-btn" [class.active]="campo === 'cliente'" (click)="campo='cliente'">Cliente</button>
       </div>
       <div class="consult-row">
         <input [(ngModel)]="valor" (input)="consultar()" [placeholder]="'Buscar por ' + campo" class="inp"/>
@@ -83,10 +83,10 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
           @for (r of resultados; track r.id) {
             <div class="consult-item">
               <p><strong>ID:</strong> {{ r.id }}</p>
-              <p><strong>Cliente:</strong> {{ r.clienteNome }}</p>
+              <p><strong>Cliente:</strong> {{ r.cliente?.nome }}</p>
               <p><strong>Marca/Modelo:</strong> {{ r.marca }} {{ r.modelo }}</p>
-              <p><strong>Serial:</strong> {{ r.serial || '-' }}</p>
-              <p><strong>IMEI:</strong> {{ r.imei || '-' }}</p>
+              <p><strong>Serial:</strong> {{ r.numeroSerie || '-' }}</p>
+              <p><strong>IMEI:</strong> {{ r.numeroSerie || '-' }}</p>
               <p><strong>Obs:</strong> {{ r.observacoes || '-' }}</p>
             </div>
           }
@@ -111,10 +111,10 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
             @for (e of itens; track e.id) {
               <tr>
                 <td>{{ e.id }}</td>
-                <td>{{ e.clienteNome }}</td>
+                <td>{{ e.cliente?.nome }}</td>
                 <td>{{ e.marca }} {{ e.modelo }}</td>
-                <td>{{ e.serial || '-' }}</td>
-                <td>{{ e.imei || '-' }}</td>
+                <td>{{ e.numeroSerie || '-' }}</td>
+                <td>{{ e.numeroSerie || '-' }}</td>
                 <td class="actions">
                   <button class="btn-sm btn-blue" (click)="editar(e)">Editar</button>
                   <button class="btn-sm btn-red" (click)="confirmExcluir(e)">Excluir</button>
@@ -152,12 +152,12 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
           </label>
           <label class="field">
             <span class="field-label">Nº Série</span>
-            <input [(ngModel)]="form.serial" placeholder="Nº Série" class="inp" [class.inp-error]="formErrors['serial']"/>
+            <input [(ngModel)]="form.numeroSerie" placeholder="Nº Série" class="inp" [class.inp-error]="formErrors['serial']"/>
             @if (formErrors['serial']) { <span class="field-error">{{ formErrors['serial'] }}</span> }
           </label>
           <label class="field">
             <span class="field-label">IMEI / Patrimônio</span>
-            <input [(ngModel)]="form.imei" placeholder="IMEI / Patrimônio" class="inp" [class.inp-error]="formErrors['imei']"/>
+            <input [(ngModel)]="form.observacoes" placeholder="IMEI / Patrimônio" class="inp" [class.inp-error]="formErrors['imei']"/>
             @if (formErrors['imei']) { <span class="field-error">{{ formErrors['imei'] }}</span> }
           </label>
         </div>
@@ -318,7 +318,10 @@ export class EquipamentosCrudComponent implements OnInit, OnDestroy {
   confirm = { show: false, title: '', text: '', loading: false, item: null as Equipamento | null };
 
   ngOnInit() {
-    this.clientesService.listar().pipe(takeUntil(this.destroy$)).subscribe(cs => this.clientes = cs.filter(c => c.ativo));
+    this.clientesService.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: response => { this.clientes = (response.data || []).filter(c => c.ativo); },
+      error: () => { this.erroGeral = 'Erro ao carregar clientes.'; this.cdr.detectChanges(); }
+    });
     this.listar();
   }
 
@@ -329,8 +332,8 @@ export class EquipamentosCrudComponent implements OnInit, OnDestroy {
 
   listar() {
     this.listLoading = true;
-    this.service.listar().pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.itens = d; this.listLoading = false; this.cdr.detectChanges(); },
+    this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: response => { this.itens = response.data || []; this.listLoading = false; this.cdr.detectChanges(); },
       error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
     });
   }
@@ -350,29 +353,28 @@ export class EquipamentosCrudComponent implements OnInit, OnDestroy {
     if (!this.form.marca) { this.formErrors['marca'] = 'Marca é obrigatória.'; }
     if (!this.form.modelo) { this.formErrors['modelo'] = 'Modelo é obrigatório.'; }
     if (Object.keys(this.formErrors).length) return;
-    if (this.form.serial) {
-      const dupSerial = this.itens.find(e => e.id !== this.editId && e.serial === this.form.serial);
+    if (this.form.numeroSerie) {
+      const dupSerial = this.itens.find(e => e.id !== this.editId && e.numeroSerie === this.form.numeroSerie);
       if (dupSerial) { this.formErrors['serial'] = 'Já existe equipamento com este Nº de Série.'; return; }
     }
-    if (this.form.imei) {
-      const dupImei = this.itens.find(e => e.id !== this.editId && e.imei === this.form.imei);
+    if (this.form.observacoes) {
+      const dupImei = this.itens.find(e => e.id !== this.editId && e.numeroSerie === this.form.observacoes);
       if (dupImei) { this.formErrors['imei'] = 'Já existe equipamento com este IMEI.'; return; }
     }
     this.loading = true;
     this.erroGeral = '';
-    const cliente = this.clientes.find(c => c.id === this.form.clienteId);
-    const payload: Equipamento = {
+    this.clienteSearch = cliente?.nome ?? "";
+    const payload: UpdateEquipamentoRequest = {
       clienteId: this.form.clienteId!,
-      clienteNome: cliente?.nome ?? '',
+      this.clienteSearch = cliente?.nome ?? '';
       marca: this.form.marca!,
       modelo: this.form.modelo!,
-      serial: this.form.serial,
-      imei: this.form.imei,
+      numeroSerie: this.form.numeroSerie,
       observacoes: this.form.observacoes
     };
     const op = this.editId
-      ? this.service.editar({ ...payload, id: this.editId })
-      : this.service.incluir(payload);
+      ? this.service.update(this.editId!, payload)
+      : this.service.create(payload);
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
@@ -427,7 +429,7 @@ export class EquipamentosCrudComponent implements OnInit, OnDestroy {
   }
   confirmOk() {
     const e = this.confirm.item; if (!e?.id) return; this.confirm.loading = true;
-    this.service.excluir(e.id).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.delete(e.id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => { this.confirm = { show: false, title: '', text: '', loading: false, item: null }; this.sucesso = 'Equipamento excluído.'; this.cdr.detectChanges(); setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000); this.listar(); },
       error: () => { this.confirm.show = false; this.erroGeral = 'Erro ao excluir.'; this.cdr.detectChanges(); }
     });
@@ -445,6 +447,9 @@ export class EquipamentosCrudComponent implements OnInit, OnDestroy {
     const val = this.n(this.valor);
     if (this.campo === 'id') {
       this.resultados = this.itens.filter(e => String(e.id).includes(val));
+      if (this.resultados.length === 0) this.erro = 'Não encontrado.';
+    } else if (this.campo === 'cliente') {
+      this.resultados = this.itens.filter(e => this.n(e.cliente?.nome ?? '').includes(val));
       if (this.resultados.length === 0) this.erro = 'Não encontrado.';
     } else {
       this.resultados = this.itens.filter(e => this.n(String(e[this.campo as keyof Equipamento] ?? '')).includes(val));

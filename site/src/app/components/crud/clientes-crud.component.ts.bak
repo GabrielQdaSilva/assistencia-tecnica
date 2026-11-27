@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente, HistoricoCliente } from '../../core/types/types';
+import { Cliente, CreateClienteRequest, UpdateClienteRequest } from '../../core/types/api';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -351,8 +351,8 @@ export class ClientesCrudComponent implements OnInit, OnDestroy {
 
   listar() {
     this.listLoading = true;
-    this.service.listar().pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.todos = d; this.listLoading = false; this.cdr.detectChanges(); },
+    this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
+      next: response => { this.todos = response.data || []; this.listLoading = false; this.cdr.detectChanges(); },
       error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
     });
   }
@@ -380,7 +380,7 @@ export class ClientesCrudComponent implements OnInit, OnDestroy {
     const dup = this.todos.find(c =>
       c.id !== this.editId && (
         c.nome.toLowerCase() === this.form.nome?.toLowerCase() ||
-        (this.form.email && c.email.toLowerCase() === this.form.email.toLowerCase()) ||
+        (this.form.email && (c.email ?? '').toLowerCase() === this.form.email.toLowerCase()) ||
         (this.form.cpfCnpj && c.cpfCnpj === this.form.cpfCnpj)
       )
     );
@@ -394,24 +394,16 @@ export class ClientesCrudComponent implements OnInit, OnDestroy {
     const user = this.auth.getUser();
     const responsavel = user?.nome ?? 'Sistema';
 
-    // Registra histórico de alterações
     let op: any;
     if (editando) {
       const original = this.todos.find(c => c.id === this.editId);
-      const historico: HistoricoCliente[] = [];
-      const campos: (keyof Cliente)[] = ['nome', 'email', 'telefone', 'cpfCnpj', 'endereco', 'tipo'];
-      for (const campo of campos) {
-        const ant = String(original?.[campo] ?? '');
-        const novo = String(this.form[campo] ?? '');
-        if (ant !== novo) {
-          historico.push({ campo, valorAnterior: ant, valorNovo: novo, data: new Date().toISOString(), responsavel });
         }
       }
       const payload: Cliente = { ...this.form as Cliente, ativo: true, historico: [...(original?.historico ?? []), ...historico] };
-      op = this.service.editar({ ...payload, id: this.editId! });
+      op = this.service.update(this.editId!, payload);
     } else {
-      const payload: Cliente = { ...this.form as Cliente, ativo: true };
-      op = this.service.incluir(payload);
+      const payload: CreateClienteRequest = { ...this.form as Partial<Cliente>, ativo: true, tipo: this.form.tipo || 'PF' };
+      op = this.service.create(payload);
     }
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
@@ -476,7 +468,7 @@ export class ClientesCrudComponent implements OnInit, OnDestroy {
   }
   confirmOk() {
     const c = this.confirm.item; if (!c?.id) return; this.confirm.loading = true;
-    this.service.excluir(c.id).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.delete(c.id).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.confirm = { show: false, title: '', text: '', loading: false, item: null };
         this.sucesso = 'Cliente excluído.';

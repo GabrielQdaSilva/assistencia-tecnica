@@ -1,32 +1,44 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
-import { Cliente } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  Cliente,
+  CreateClienteRequest,
+  UpdateClienteRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class ClientesService {
-  private readonly API = `${environment.apiUrl}/clientes`;
+  private readonly baseUrl = `${environment.apiUrl}/api/clientes`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<Cliente[]> {
-    return this.http.get<Cliente[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<Cliente>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<Cliente>>(this.baseUrl, { params: httpParams });
   }
 
-  buscarPorId(id: number | string): Observable<Cliente> {
-    return this.http.get<Cliente>(`${this.API}/${id}`).pipe(catchError(() => of({} as Cliente)));
+  getById(id: number): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.baseUrl}/${id}`);
   }
 
-  incluir(cliente: Cliente): Observable<Cliente> {
-    return this.http.post<Cliente>(this.API, cliente).pipe(catchError(() => of({} as Cliente)));
+  create(data: CreateClienteRequest): Observable<Cliente> {
+    return this.http.post<Cliente>(this.baseUrl, data);
   }
 
-  editar(cliente: Cliente): Observable<Cliente> {
-    return this.http.put<Cliente>(`${this.API}/${cliente.id}`, cliente).pipe(catchError(() => of({} as Cliente)));
+  update(id: number, data: UpdateClienteRequest): Observable<Cliente> {
+    return this.http.patch<Cliente>(`${this.baseUrl}/${id}`, data);
   }
 
-  excluir(id: number | string): Observable<Cliente> {
-    return this.http.delete<Cliente>(`${this.API}/${id}`).pipe(catchError(() => of({} as Cliente)));
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
 }

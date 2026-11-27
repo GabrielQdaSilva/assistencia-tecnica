@@ -1,50 +1,61 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
-import { Chamado } from '../types/types';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import {
+  Chamado,
+  CreateChamadoRequest,
+  UpdateChamadoRequest,
+  PaginatedResponse,
+  ListQueryParams
+} from '../types/api';
 
 @Injectable({ providedIn: 'root' })
 export class ChamadosService {
-  private readonly API = `${environment.apiUrl}/chamados`;
+  private readonly baseUrl = `${environment.apiUrl}/api/chamados`;
+
   constructor(private http: HttpClient) {}
 
-  listar(): Observable<Chamado[]> {
-    return this.http.get<Chamado[]>(this.API).pipe(catchError(() => of([])));
+  list(params: ListQueryParams = {}): Observable<PaginatedResponse<Chamado>> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        httpParams = httpParams.set(key, String(value));
+      }
+    });
+    return this.http.get<PaginatedResponse<Chamado>>(this.baseUrl, { params: httpParams });
   }
 
-  listarPorCliente(clienteId: number): Observable<Chamado[]> {
-    return this.http.get<Chamado[]>(`${this.API}?clienteId=${clienteId}`).pipe(catchError(() => of([])));
+  listByCliente(clienteId: number): Observable<Chamado[]> {
+    return this.http.get<Chamado[]>(`${this.baseUrl}?clienteId=${clienteId}`);
   }
 
-  incluir(c: Chamado): Observable<Chamado> {
-    return this.http.post<Chamado>(this.API, c).pipe(catchError(() => of({} as Chamado)));
+  getById(id: number): Observable<Chamado> {
+    return this.http.get<Chamado>(`${this.baseUrl}/${id}`);
   }
 
-  editar(c: Chamado): Observable<Chamado> {
-    return this.http.put<Chamado>(`${this.API}/${c.id}`, c).pipe(catchError(() => of({} as Chamado)));
+  create(data: CreateChamadoRequest): Observable<Chamado> {
+    return this.http.post<Chamado>(this.baseUrl, data);
   }
 
-  buscarPorId(id: number): Observable<Chamado> {
-    return this.http.get<Chamado>(`${this.API}/${id}`).pipe(catchError(() => of({} as Chamado)));
+  update(id: number, data: UpdateChamadoRequest): Observable<Chamado> {
+    return this.http.patch<Chamado>(`${this.baseUrl}/${id}`, data);
   }
 
-  excluir(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.API}/${id}`).pipe(catchError(() => of(void 0)));
+  delete(id: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
 
   /** Exporta todos os chamados para CSV (string) */
   exportarCSV(): Observable<string> {
-    return this.http.get<Chamado[]>(this.API).pipe(
-      catchError(() => of([] as Chamado[])),
+    return this.http.get<Chamado[]>(this.baseUrl).pipe(
       map(list => {
         const header = 'ID,Cliente,Equipamento,Descricao,Status,Data';
         const rows = list.map(c => [
           c.id ?? '',
-          c.clienteNome ?? '',
-          c.equipamentoNome ?? '',
-          `"${String(c.descricao ?? '').replace(/"/g, '""')}"`,
+          c.cliente?.nome ?? '',
+          c.equipamento ? `${c.equipamento.marca} ${c.equipamento.modelo}` : '',
+          `"${String(c.descricao ?? '').replace(/\"/g, '""')}"`,
           c.status ?? '',
           c.data ?? ''
         ].join(','));
