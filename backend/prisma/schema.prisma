@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Funcionario {
+  id        Int       @id @default(autoincrement())
+  nome      String
+  cargo     String
+  telefone  String?
+  email     String?   @unique
+  salario   Float?
+  senhaHash String    @map("senha_hash")
+  ativo     Boolean   @default(true)
+  criadoEm  DateTime  @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+  deletadoEm DateTime? @map("deletado_em")
+
+  ordensComoTecnico OrdemServico[] @relation("TecnicoOrdens")
+
+  @@map("funcionarios")
+}
+
+model Cliente {
+  id           Int       @id @default(autoincrement())
+  nome         String
+  email        String?   @unique
+  telefone     String?
+  cpfCnpj      String?   @unique @map("cpf_cnpj")
+  tipo         String?   // PF ou PJ
+  endereco     String?
+  cep          String?
+  cidade       String?
+  estado       String?
+  observacoes  String?
+  ativo        Boolean   @default(true)
+  criadoEm     DateTime  @default(now()) @map("criado_em")
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em")
+  deletadoEm   DateTime? @map("deletado_em")
+
+  equipamentos Equipamento[]
+  ordens       OrdemServico[]
+  chamados     Chamado[] @relation("ClienteChamados")
+
+  @@map("clientes")
+}
+
+model Equipamento {
+  id          Int       @id @default(autoincrement())
+  clienteId   Int       @map("cliente_id")
+  cliente     Cliente   @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  tipo        String    // ex: Notebook, Smartphone, Tablet
+  marca       String
+  modelo      String
+  numeroSerie String?   @unique @map("numero_serie")
+  defeito     String?
+  observacoes String?
+  ativo       Boolean   @default(true)
+  criadoEm    DateTime  @default(now()) @map("criado_em")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em")
+  deletadoEm  DateTime? @map("deletado_em")
+
+  ordens      OrdemServico[]
+  chamados    Chamado[] @relation("EquipamentoChamados")
+
+  @@map("equipamentos")
+}
+
+model OrdemServico {
+  id            Int       @id @default(autoincrement())
+  tecnicoId     Int       @map("tecnico_id")
+  tecnico       Funcionario @relation(fields: [tecnicoId], references: [id], name: "TecnicoOrdens")
+  clienteId     Int       @map("cliente_id")
+  cliente       Cliente   @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  equipamentoId Int       @map("equipamento_id")
+  equipamento   Equipamento @relation(fields: [equipamentoId], references: [id], onDelete: Cascade)
+  aparelho      String
+  tipoAparelho  String    @map("tipo_aparelho")
+  defeito       String
+  diagnostico   String?
+  solucao       String?
+  valorPecas    Float     @default(0) @map("valor_pecas")
+  valorMaoObra  Float     @default(0) @map("valor_mao_obra")
+  valorTotal    Float     @default(0) @map("valor_total")
+  status        String    @default("Na Fila") // Na Fila, Em Análise, Pronto, Entregue, Cancelado
+  garantiaInicio DateTime? @map("garantia_inicio")
+  garantiaFim   DateTime? @map("garantia_fim")
+  observacoes   String?
+  ativo         Boolean   @default(true)
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em")
+  deletadoEm    DateTime? @map("deletado_em")
+
+  itens         ItemOrdem[]
+  mensagens     Mensagem[]
+  chamados      Chamado[] @relation("OrdemChamados")
+
+  @@map("ordens")
+}
+
+model ItemOrdem {
+  id           Int       @id @default(autoincrement())
+  ordemId      Int       @map("ordem_id")
+  ordem        OrdemServico @relation(fields: [ordemId], references: [id], onDelete: Cascade)
+  estoqueId    Int?      @map("estoque_id")
+  estoque      Estoque?  @relation(fields: [estoqueId], references: [id])
+  descricao    String
+  quantidade   Int       @default(1)
+  valorUnitario Float    @map("valor_unitario")
+  valorTotal   Float     @map("valor_total")
+  criadoEm     DateTime  @default(now()) @map("criado_em")
+
+  @@map("itens_ordem")
+}
+
+model Estoque {
+  id            Int       @id @default(autoincrement())
+  nome          String
+  descricao     String?
+  quantidade    Int       @default(0)
+  estoqueMinimo Int       @default(5) @map("estoque_minimo")
+  valorCusto    Float     @map("valor_custo")
+  valorVenda    Float     @map("valor_venda")
+  categoria     String
+  fornecedor    String?
+  localizacao   String?   // ex: Prateleira A1
+  ativo         Boolean   @default(true)
+  criadoEm      DateTime  @default(now()) @map("criado_em")
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em")
+  deletadoEm    DateTime? @map("deletado_em")
+
+  itens         ItemOrdem[]
+
+  @@map("estoque")
+}
+
+model Mensagem {
+  id           Int       @id @default(autoincrement())
+  ordemId      Int       @map("ordem_id")
+  ordem        OrdemServico @relation(fields: [ordemId], references: [id], onDelete: Cascade)
+  remetente    String    // 'tecnico' | 'cliente'
+  remetenteNome String   @map("remetente_nome")
+  texto        String
+  lida         Boolean   @default(false)
+  criadoEm     DateTime  @default(now()) @map("criado_em")
+
+  @@map("mensagens")
+}
+
+model Chamado {
+  id             Int       @id @default(autoincrement())
+  clienteId      Int       @map("cliente_id")
+  cliente        Cliente   @relation(fields: [clienteId], references: [id], onDelete: Cascade, name: "ClienteChamados")
+  equipamentoId  Int       @map("equipamento_id")
+  equipamento    Equipamento @relation(fields: [equipamentoId], references: [id], onDelete: Cascade, name: "EquipamentoChamados")
+  ordemId        Int?      @map("ordem_id")
+  ordem          OrdemServico? @relation(fields: [ordemId], references: [id], name: "OrdemChamados")
+  descricao      String
+  status         String    @default("Aberto") // Aberto, Em Andamento, Resolvido, Fechado
+  observacoes    String?
+  data           DateTime  @default(now())
+  criadoEm       DateTime  @default(now()) @map("criado_em")
+  atualizadoEm   DateTime  @updatedAt @map("atualizado_em")
+  deletadoEm     DateTime? @map("deletado_em")
+
+  @@map("chamados")
+}
