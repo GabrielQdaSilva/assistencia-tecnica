@@ -1,23 +1,71 @@
-docker-compose.yml: não existe ainda, criar
 version: '3.8'
 
 services:
-  api:
-    build: ./backend
-    ports:
-      - "3000:3000"
+  postgres:
+    image: postgres:16-alpine
+    container_name: assistencia-postgres
     environment:
-      - PORT=3000
+      POSTGRES_DB: assistencia_tecnica
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
     volumes:
-      - ./backend/db.json:/app/db.json
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d assistencia_tecnica"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: assistencia-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_SMTP_AUTH_ALLOW_INSECURE: true
+
+  api-springboot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: assistencia-api-springboot
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - DATABASE_URL=jdbc:postgresql://postgres:5432/assistencia_tecnica
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=postgres
+      - DB_MAX_POOL_SIZE=5
+      - JWT_SECRET=minha-chave-secreta-com-pelo-menos-32-caracteres
+      - CORS_ALLOWED_ORIGINS=http://localhost:4200
+      - MAIL_HOST=mailpit
+      - MAIL_PORT=1025
+      - MAIL_USERNAME=
+      - MAIL_PASSWORD=
+      - MAIL_FROM=noreply@localhost
+      - NOTIFICATION_ENABLED=true
+      - NOTIFICATION_MAX_RETRIES=5
+      - NOTIFICATION_RETRY_DELAY_MS=10000
+      - NOTIFICATION_POLL_INTERVAL_MS=30000
+    depends_on:
+      postgres:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
     build:
       context: ./site
       dockerfile: Dockerfile.frontend
+    container_name: assistencia-frontend-angular
     ports:
       - "4200:80"
     depends_on:
-      - api
+      - api-springboot
     restart: unless-stopped
+
+volumes:
+  postgres_data:
