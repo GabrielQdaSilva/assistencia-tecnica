@@ -1,0 +1,76 @@
+package com.assistencia.tecnica.domain.model;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import java.util.Objects;
+
+@Entity
+@Table(name = "funcionarios")
+public class Funcionario extends Auditable {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private String cargo;
+
+    @Column(name = "telefone")
+    private String telefone;
+
+    @Column(name = "email", unique = true)
+    private String email;
+
+    @Column(name = "salario", precision = 10, scale = 2)
+    private Double salario;
+
+    @Column(name = "senha_hash", nullable = false)
+    private String senhaHash;
+
+    @Column(nullable = false)
+    private Boolean ativo = true;
+
+    public Funcionario() {}
+
+    public Funcionario(String nome, String cargo, String email, String senhaHash) {
+        this.nome = nome;
+        this.cargo = cargo;
+        this.email = email;
+        this.senhaHash = senhaHash;
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getCargo() { return cargo; }
+    public void setCargo(String cargo) { this.cargo = cargo; }
+    public String getTelefone() { return telefone; }
+    public void setTelefone(String telefone) { this.telefone = telefone; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public Double getSalario() { return salario; }
+    public void setSalario(Double salario) { this.salario = salario; }
+    public String getSenhaHash() { return senhaHash; }
+    public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
+    public Boolean getAtivo() { return ativo; }
+    public void setAtivo(Boolean ativo) { this.ativo = ativo; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Funcionario that)) return false;
+        return Objects.equals(getId(), that.getId());
+    }
+    @Override
+    public int hashCode() {
+        return Objects.hash(getId());
+    }
+}

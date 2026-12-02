@@ -1,8 +1,63 @@
-node_modules/
-dist/
-site/node_modules/
-site/dist/
-*.log
+# ============================================
+# Java / Spring Boot / Maven
+# ============================================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# Maven
+.mvn/
+.mvn/wrapper/maven-wrapper.properties
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+
+# OS
 .DS_Store
-/db.json
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Environment & secrets
 .env
+.env.local
+.env.*.local
+*.key
+*.pem
+*.jks
+*.keystore
+
+# Logs
+*.log
+logs/
+
+# Build output (IDE independent)
+out/
+bin/
+gen/
+
+# Test coverage
+coverage/
+*.lcov
+
+# Docker
+.dockerignore
+
+# Temporary
+tmp/
+temp/
+*.tmp

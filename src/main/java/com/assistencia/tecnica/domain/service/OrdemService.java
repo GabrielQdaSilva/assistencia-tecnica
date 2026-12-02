@@ -1,0 +1,207 @@
+package com.assistencia.tecnica.domain.service;
+
+import com.assistencia.tecnica.application.dto.request.OrdemCriarRequest;
+import com.assistencia.tecnica.application.dto.request.OrdemAtualizarRequest;
+import com.assistencia.tecnica.application.dto.response.OrdemDTO;
+import com.assistencia.tecnica.application.exception.InvalidTransitionException;
+import com.assistencia.tecnica.application.exception.ResourceNotFoundException;
+import com.assistencia.tecnica.application.exception.VersionConflictException;
+import com.assistencia.tecnica.application.service.NotificationService;
+import com.assistencia.tecnica.domain.enums.CanalNotificacao;
+import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
+import com.assistencia.tecnica.domain.enums.TipoEventoNotificacao;
+import com.assistencia.tecnica.domain.model.Cliente;
+import com.assistencia.tecnica.domain.model.Equipamento;
+import com.assistencia.tecnica.domain.model.Funcionario;
+import com.assistencia.tecnica.domain.model.OrdemServico;
+import com.assistencia.tecnica.domain.repository.ClienteRepository;
+import com.assistencia.tecnica.domain.repository.EquipamentoRepository;
+import com.assistencia.tecnica.domain.repository.FuncionarioRepository;
+import com.assistencia.tecnica.domain.repository.OrdemServicoRepository;
+import com.assistencia.tecnica.application.mapper.OrdemMapper;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class OrdemService {
+
+    private final OrdemServicoRepository ordemRepository;
+    private final FuncionarioRepository funcionarioRepository;
+    private final ClienteRepository clienteRepository;
+    private final EquipamentoRepository equipamentoRepository;
+    private final NotificationService notificationService;
+
+    public OrdemService(OrdemServicoRepository ordemRepository,
+                        FuncionarioRepository funcionarioRepository,
+                        ClienteRepository clienteRepository,
+                        EquipamentoRepository equipamentoRepository,
+                        NotificationService notificationService) {
+        this.ordemRepository = ordemRepository;
+        this.funcionarioRepository = funcionarioRepository;
+        this.clienteRepository = clienteRepository;
+        this.equipamentoRepository = equipamentoRepository;
+        this.notificationService = notificationService;
+    }
+
+    @Transactional(readOnly = true)
+    public OrdemDTO buscarPorId(Long id) {
+        OrdemServico ordem = ordemRepository.findByIdAndAtivoTrue(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço", id));
+        return OrdemMapper.toDto(ordem);
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrdemDTO> listarPorCliente(Long clienteId) {
+        return ordemRepository.findByClienteIdAndAtivoTrueOrderByCriadoEmDesc(clienteId)
+            .stream().map(OrdemMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrdemDTO> listarPorTecnico(Long tecnicoId) {
+        return ordemRepository.findByTecnicoIdAndAtivoTrueOrderByCriadoEmDesc(tecnicoId)
+            .stream().map(OrdemMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrdemDTO> listarPorStatus(StatusOrdemServico status) {
+        return ordemRepository.findByStatusAndAtivoTrueOrderByCriadoEmDesc(status)
+            .stream().map(OrdemMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrdemDTO> listarComFiltros(String status, Long tecnicoId, Long clienteId, String search) {
+        return ordemRepository.findWithFilters(status, tecnicoId, clienteId, search)
+            .stream().map(OrdemMapper::toDto).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public long contarComFiltros(String status, Long tecnicoId, Long clienteId, String search) {
+        return ordemRepository.countWithFilters(status, tecnicoId, clienteId, search);
+    }
+
+    @Transactional
+    public OrdemDTO criar(OrdemCriarRequest request) {
+        Funcionario tecnico = funcionarioRepository.findById(request.tecnicoId())
+            .filter(Funcionario::getAtivo)
+            .orElseThrow(() -> new ResourceNotFoundException("Técnico", request.tecnicoId()));
+
+        Cliente cliente = clienteRepository.findById(request.clienteId())
+            .filter(Cliente::getAtivo)
+            .orElseThrow(() -> new ResourceNotFoundException("Cliente", request.clienteId()));
+
+        Equipamento equipamento = equipamentoRepository.findById(request.equipamentoId())
+            .filter(Equipamento::getAtivo)
+            .orElseThrow(() -> new ResourceNotFoundException("Equipamento", request.equipamentoId()));
+
+        OrdemServico ordem = OrdemMapper.toEntity(request);
+        ordem.setTecnico(tecnico);
+        ordem.setCliente(cliente);
+        ordem.setEquipamento(equipamento);
+        ordem.calcularValorTotal();
+        ordem.setStatus(StatusOrdemServico.NA_FILA);
+
+        OrdemServico salva = ordemRepository.save(ordem);
+
+        if (cliente.getEmail() != null && Boolean.TRUE.equals(cliente.getConsentimentoNotificacao())) {
+            notificationService.agendar(salva.getId(), TipoEventoNotificacao.CRIACAO,
+                CanalNotificacao.EMAIL, cliente.getEmail());
+        }
+
+        return OrdemMapper.toDto(salva);
+    }
+
+    @Transactional
+    public OrdemDTO atualizar(Long id, OrdemAtualizarRequest request) {
+        OrdemServico ordem = ordemRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço", id));
+
+        if (!ordem.getAtivo()) {
+            throw new ResourceNotFoundException("Ordem de serviço", id);
+        }
+
+        if (request.versao() != null && !request.versao().equals(ordem.getVersao())) {
+            throw new VersionConflictException(id, request.versao(), ordem.getVersao());
+        }
+
+        StatusOrdemServico statusAtual = ordem.getStatus();
+        StatusOrdemServico statusAlvo = null;
+
+        if (request.status() != null && !request.status().isBlank()) {
+            statusAlvo = StatusOrdemServico.fromString(request.status());
+            validarTransicao(statusAtual, statusAlvo);
+            ordem.setStatus(statusAlvo);
+        }
+
+        OrdemMapper.applyUpdate(ordem, request);
+
+        OrdemServico salva = ordemRepository.save(ordem);
+
+        if (statusAlvo != null && salva.getCliente().getEmail() != null
+            && Boolean.TRUE.equals(salva.getCliente().getConsentimentoNotificacao())) {
+            notificationService.agendar(salva.getId(), TipoEventoNotificacao.STATUS_ALTERADO,
+                CanalNotificacao.EMAIL, salva.getCliente().getEmail());
+        }
+
+        return OrdemMapper.toDto(salva);
+    }
+
+    @Transactional
+    public OrdemDTO alterarStatus(Long id, StatusOrdemServico novoStatus, Long versaoEsperada) {
+        OrdemServico ordem = ordemRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço", id));
+
+        if (!ordem.getAtivo()) {
+            throw new ResourceNotFoundException("Ordem de serviço", id);
+        }
+
+        if (versaoEsperada != null && !versaoEsperada.equals(ordem.getVersao())) {
+            throw new VersionConflictException(id, versaoEsperada, ordem.getVersao());
+        }
+
+        validarTransicao(ordem.getStatus(), novoStatus);
+        ordem.setStatus(novoStatus);
+
+        OrdemServico salva = ordemRepository.save(ordem);
+
+        if (salva.getCliente().getEmail() != null
+            && Boolean.TRUE.equals(salva.getCliente().getConsentimentoNotificacao())) {
+            notificationService.agendar(salva.getId(), TipoEventoNotificacao.STATUS_ALTERADO,
+                CanalNotificacao.EMAIL, salva.getCliente().getEmail());
+        }
+
+        return OrdemMapper.toDto(salva);
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        OrdemServico ordem = ordemRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço", id));
+        ordem.setAtivo(false);
+        ordem.setDeletadoEm(Instant.now());
+        ordemRepository.save(ordem);
+    }
+
+    private void validarTransicao(StatusOrdemServico atual, StatusOrdemServico alvo) {
+        if (atual == alvo) return;
+
+        Map<StatusOrdemServico, Set<StatusOrdemServico>> transicoesPermitidas = Map.of(
+            StatusOrdemServico.NA_FILA, Set.of(StatusOrdemServico.EM_ANALISE, StatusOrdemServico.CANCELADO),
+            StatusOrdemServico.EM_ANALISE, Set.of(StatusOrdemServico.ORCAMENTO_APROVADO, StatusOrdemServico.CANCELADO),
+            StatusOrdemServico.ORCAMENTO_APROVADO, Set.of(StatusOrdemServico.EM_REPARO, StatusOrdemServico.CANCELADO),
+            StatusOrdemServico.EM_REPARO, Set.of(StatusOrdemServico.PRONTO, StatusOrdemServico.CANCELADO),
+            StatusOrdemServico.PRONTO, Set.of(StatusOrdemServico.ENTREGUE, StatusOrdemServico.CANCELADO),
+            StatusOrdemServico.ENTREGUE, Set.of(),
+            StatusOrdemServico.CANCELADO, Set.of()
+        );
+
+        Set<StatusOrdemServico> permitidos = transicoesPermitidas.get(atual);
+        if (permitidos == null || !permitidos.contains(alvo)) {
+            throw new InvalidTransitionException(atual, alvo);
+        }
+    }
+}
