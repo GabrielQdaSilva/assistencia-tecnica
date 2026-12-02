@@ -1,15 +1,13 @@
 {
   "name": "assistencia-tecnica",
   "private": true,
+  "description": "Sistema de gestão de ordens de serviço — backend Spring Boot 3 + frontend Angular 21",
   "scripts": {
-    "backend": "node backend/server.js",
+    "backend": "mvn spring-boot:run -Dspring-boot.run.profiles=dev",
     "frontend": "cd site && npx ng serve --open",
     "dev": "bash dev.sh",
     "build:frontend": "cd site && npx ng build",
     "lint:frontend": "cd site && npx eslint src --ext .ts",
     "test:frontend": "cd site && npx vitest run --config vitest.config.ts"
-  },
-  "dependencies": {
-    "json-server": "0.17.4"
   }
 }

@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.angular/
+.env
+.env.local
+*.local
+.vscode/
+*.md
+Dockerfile.frontend
+nginx.conf
+.dockerignore
+.git
+.gitignore

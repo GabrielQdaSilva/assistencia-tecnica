@@ -49,13 +49,19 @@ logs/
 out/
 bin/
 gen/
+target/
 
 # Test coverage
 coverage/
 *.lcov
 
-# Docker
-.dockerignore
+# Frontend
+site/node_modules/
+site/dist/
+site/.angular/
+
+# Legacy (removido)
+backend/
 
 # Temporary
 tmp/

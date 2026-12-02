@@ -83,21 +83,7 @@ CREATE TABLE ordens (
 );
 
 -- ============================================
--- Tabela: itens_ordem
--- ============================================
-CREATE TABLE itens_ordem (
-    id SERIAL PRIMARY KEY,
-    ordem_id INTEGER NOT NULL REFERENCES ordens(id) ON DELETE CASCADE,
-    estoque_id INTEGER REFERENCES estoque(id) ON DELETE SET NULL,
-    descricao VARCHAR(255) NOT NULL,
-    quantidade INTEGER NOT NULL DEFAULT 1,
-    valor_unitario NUMERIC(10,2) NOT NULL,
-    valor_total NUMERIC(10,2) NOT NULL,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- ============================================
--- Tabela: estoque
+-- Tabela: estoque (criada ANTES de itens_ordem por causa da FK)
 -- ============================================
 CREATE TABLE estoque (
     id SERIAL PRIMARY KEY,
@@ -114,6 +100,20 @@ CREATE TABLE estoque (
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deletado_em TIMESTAMPTZ
+);
+
+-- ============================================
+-- Tabela: itens_ordem
+-- ============================================
+CREATE TABLE itens_ordem (
+    id SERIAL PRIMARY KEY,
+    ordem_id INTEGER NOT NULL REFERENCES ordens(id) ON DELETE CASCADE,
+    estoque_id INTEGER REFERENCES estoque(id) ON DELETE SET NULL,
+    descricao VARCHAR(255) NOT NULL,
+    quantidade INTEGER NOT NULL DEFAULT 1,
+    valor_unitario NUMERIC(10,2) NOT NULL,
+    valor_total NUMERIC(10,2) NOT NULL,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ============================================
@@ -147,7 +147,7 @@ CREATE TABLE chamados (
 );
 
 -- ============================================
--- Índices
+-- Indices
 -- ============================================
 CREATE INDEX idx_ordens_status ON ordens(status);
 CREATE INDEX idx_ordens_tecnico_id ON ordens(tecnico_id);
@@ -161,14 +161,14 @@ CREATE INDEX idx_chamados_cliente_id ON chamados(cliente_id);
 CREATE INDEX idx_chamados_status ON chamados(status);
 
 -- ============================================
--- Constraint de status válidos (ordens)
+-- Constraint de status validos (ordens)
 -- ============================================
 ALTER TABLE ordens
     ADD CONSTRAINT chk_ordens_status
     CHECK (status IN ('NA_FILA', 'EM_ANALISE', 'ORCAMENTO_APROVADO', 'EM_REPARO', 'PRONTO', 'ENTREGUE', 'CANCELADO'));
 
 -- ============================================
--- Constraint de version não negativo
+-- Constraint de versao nao negativo
 -- ============================================
 ALTER TABLE ordens
     ADD CONSTRAINT chk_ordens_versao_nao_negativo CHECK (versao >= 0);

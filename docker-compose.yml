@@ -1,19 +1,17 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
     container_name: assistencia-postgres
     environment:
-      POSTGRES_DB: assistencia_tecnica
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-assistencia_tecnica}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d assistencia_tecnica"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-assistencia_tecnica}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -27,11 +25,11 @@ services:
     environment:
       MP_SMTP_AUTH_ALLOW_INSECURE: true
 
-  api-springboot:
+  api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: assistencia-api-springboot
+    container_name: assistencia-api
     ports:
       - "8080:8080"
     environment:
@@ -64,7 +62,7 @@ services:
     ports:
       - "4200:80"
     depends_on:
-      - api-springboot
+      - api
     restart: unless-stopped
 
 volumes:
