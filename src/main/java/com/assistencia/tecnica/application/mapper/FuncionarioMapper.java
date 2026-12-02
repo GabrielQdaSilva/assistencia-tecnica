@@ -11,7 +11,7 @@ public class FuncionarioMapper {
         return new FuncionarioDTO(
             funcionario.getId(),
             funcionario.getNome(),
-            funcionario.getCargo(),
+            funcionario.getCargo().name(),
             funcionario.getTelefone(),
             funcionario.getEmail(),
             funcionario.getSalario(),

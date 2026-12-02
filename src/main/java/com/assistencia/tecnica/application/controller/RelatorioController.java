@@ -42,7 +42,7 @@ public class RelatorioController {
     }
 
     @GetMapping("/resumo")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Resumo do dashboard", description = "Estatísticas agregadas de ordens, clientes, faturamento")
     @ApiResponse(responseCode = "200", description = "Estatísticas retornadas")
     public Map<String, Object> resumo() {
@@ -86,7 +86,7 @@ public class RelatorioController {
     }
 
     @GetMapping("/garantia-vencendo")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Garantia vencendo", description = "Ordens com garantia vencendo em 30 dias ou já expirada")
     @ApiResponse(responseCode = "200", description = "Listas de vencendo e expiradas")
     public Map<String, Object> garantiaVencendo() {

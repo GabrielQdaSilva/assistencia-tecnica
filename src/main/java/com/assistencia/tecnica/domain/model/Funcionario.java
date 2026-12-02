@@ -20,7 +20,9 @@ public class Funcionario extends Auditable {
     private String nome;
 
     @Column(nullable = false)
-    private String cargo;
+    @Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "cargo", length = 20)
+    private Cargo cargo;
 
     @Column(name = "telefone")
     private String telefone;
@@ -39,7 +41,7 @@ public class Funcionario extends Auditable {
 
     public Funcionario() {}
 
-    public Funcionario(String nome, String cargo, String email, String senhaHash) {
+    public Funcionario(String nome, Cargo cargo, String email, String senhaHash) {
         this.nome = nome;
         this.cargo = cargo;
         this.email = email;
@@ -50,8 +52,8 @@ public class Funcionario extends Auditable {
     public void setId(Long id) { this.id = id; }
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
-    public String getCargo() { return cargo; }
-    public void setCargo(String cargo) { this.cargo = cargo; }
+    public Cargo getCargo() { return cargo; }
+    public void setCargo(Cargo cargo) { this.cargo = cargo; }
     public String getTelefone() { return telefone; }
     public void setTelefone(String telefone) { this.telefone = telefone; }
     public String getEmail() { return email; }

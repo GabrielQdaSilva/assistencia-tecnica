@@ -3,67 +3,110 @@ package com.assistencia.tecnica.infrastructure.security;
 import com.assistencia.tecnica.domain.model.Funcionario;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import java.util.Date;
+import java.util.UUID;
 import javax.crypto.SecretKey;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class JwtUtil {
 
-    private final SecretKey key;
-    private final long expirationMs;
+    private static final Logger log = LoggerFactory.getLogger(JwtUtil.class);
 
-    public JwtUtil(@Value("${app.security.jwt.secret}") String secret,
-                   @Value("${app.security.jwt.expiration-ms:900000}") long expirationMs) {
-        byte[] keyBytes = Decoders.BASE64URL.decode(secret);
+    private static final String CLAIM_TIPO = "typ";
+    private static final String CLAIM_JTI = "jti";
+    private static final String TIPO_ACCESS = "access";
+    private static final String TIPO_REFRESH = "refresh";
+
+    private final SecretKey key;
+    private final long accessExpirationMs;
+    private final long refreshExpirationMs;
+
+    public JwtUtil(@Value("${app.security.jwt.secret:}") String secret,
+                   @Value("${app.security.jwt.expiration-ms:900000}") long accessExpirationMs,
+                   @Value("${app.security.jwt.refresh-expiration-ms:604800000}") long refreshExpirationMs) {
+        byte[] keyBytes;
+        if (secret == null || secret.isBlank()) {
+            keyBytes = new byte[32];
+            new java.security.SecureRandom().nextBytes(keyBytes);
+            log.warn("JWT_SECRET nao definida: usando chave aleatoria gerada em tempo de execucao. NAO USE EM PRODUCAO.");
+        } else {
+            keyBytes = Decoders.BASE64URL.decode(secret);
+        }
         this.key = Keys.hmacShaKeyFor(keyBytes);
-        this.expirationMs = expirationMs;
+        this.accessExpirationMs = accessExpirationMs;
+        this.refreshExpirationMs = refreshExpirationMs;
     }
 
     public String generateToken(Funcionario funcionario) {
+        return buildToken(funcionario, TIPO_ACCESS, accessExpirationMs, null);
+    }
+
+    public String generateRefreshToken(Funcionario funcionario, String jti) {
+        return buildToken(funcionario, TIPO_REFRESH, refreshExpirationMs, jti);
+    }
+
+    private String buildToken(Funcionario funcionario, String tipo, long expirationMs, String jti) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
-        return Jwts.builder()
+        Jwts.Builder builder = Jwts.builder()
             .subject(funcionario.getEmail())
             .claim("id", funcionario.getId())
             .claim("nome", funcionario.getNome())
-            .claim("cargo", funcionario.getCargo())
+            .claim("cargo", funcionario.getCargo().name())
+            .claim(CLAIM_TIPO, tipo)
             .issuedAt(now)
             .expiration(expiry)
-            .signWith(key, SignatureAlgorithm.HS256)
-            .compact();
-    }
-
-    public String generateRefreshToken(Funcionario funcionario) {
-        Date now = new Date();
-        Date expiry = new Date(now.getTime() + expirationMs * 3);
-        return Jwts.builder()
-            .subject(funcionario.getEmail())
-            .issuedAt(now)
-            .expiration(expiry)
-            .signWith(key, SignatureAlgorithm.HS256)
-            .compact();
+            .signWith(key, io.jsonwebtoken.SignatureAlgorithm.HS256);
+        if (jti != null) {
+            builder.claim(CLAIM_JTI, jti);
+        }
+        return builder.compact();
     }
 
     public String extractEmail(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
+    public String extractJti(String token) {
+        return extractClaim(token, claims -> claims.get(CLAIM_JTI, String.class));
+    }
+
+    public String extractTipo(String token) {
+        return extractClaim(token, claims -> claims.get(CLAIM_TIPO, String.class));
+    }
+
     public boolean validateToken(String token) {
-        try {
-            Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
-            return true;
-        } catch (Exception e) {
+        return parse(token) != null;
+    }
+
+    public boolean validateToken(String token, String tipoEsperado) {
+        Claims claims = parse(token);
+        if (claims == null) {
             return false;
+        }
+        return tipoEsperado.equals(claims.get(CLAIM_TIPO, String.class));
+    }
+
+    private Claims parse(String token) {
+        try {
+            return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+        } catch (Exception e) {
+            return null;
         }
     }
 
     private <T> T extractClaim(String token, java.util.function.Function<Claims, T> resolver) {
-        Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+        Claims claims = parse(token);
+        if (claims == null) {
+            return null;
+        }
         return resolver.apply(claims);
     }
+}
 }

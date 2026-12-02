@@ -32,7 +32,7 @@ public class MensagemController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar mensagens", description = "Filtrar por ordemId e/ou lida")
     public List<Mensagem> listar(
             @RequestParam(required = false) Long ordemId,
@@ -47,7 +47,7 @@ public class MensagemController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar mensagem")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Mensagem criada"),
@@ -66,7 +66,7 @@ public class MensagemController {
     }
 
     @PatchMapping("/{id}/lida")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Marcar mensagem como lida")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Mensagem marcada"),

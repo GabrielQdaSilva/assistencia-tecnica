@@ -36,7 +36,7 @@ public class FuncionarioController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar funcionários")
     public List<FuncionarioDTO> listar() {
         return repository.findAll().stream()
@@ -45,7 +45,7 @@ public class FuncionarioController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Buscar funcionário por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Funcionário encontrado"),
@@ -58,7 +58,7 @@ public class FuncionarioController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @ResponseStatus(HttpStatus.CREATED)
     @Operation(summary = "Criar funcionário", description = "Apenas gerentes")
     @ApiResponses({
@@ -78,7 +78,7 @@ public class FuncionarioController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir funcionário (soft delete)", description = "Apenas gerentes")
     public void excluir(@PathVariable Long id) {
         Funcionario f = repository.findById(id)

@@ -1,5 +1,7 @@
 package com.assistencia.tecnica.config;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
@@ -13,11 +15,14 @@ public class CorsConfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
+        String[] origins = allowedOrigins;
+        // allowCredentials(true) e permitido origens = "*" sao mutuamente exclusivos no CORS
+        boolean permitirCredenciais = origins.length > 0 && !List.of(origins).contains("*");
         registry.addMapping("/api/**")
-            .allowedOrigins(allowedOrigins)
+            .allowedOrigins(origins)
             .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
             .allowedHeaders("*")
-            .allowCredentials(true)
+            .allowCredentials(permitirCredenciais)
             .maxAge(3600);
     }
 }

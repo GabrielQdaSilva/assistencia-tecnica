@@ -40,7 +40,7 @@ public class ChamadoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar chamados", description = "Filtrar por status e/ou clienteId")
     public List<Chamado> listar(
             @RequestParam(required = false) String status,
@@ -58,7 +58,7 @@ public class ChamadoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar chamado")
     public Chamado criar(@Valid @RequestBody ChamadoCriarRequest request) {
         var cliente = clienteRepository.findById(request.clienteId())
@@ -76,7 +76,7 @@ public class ChamadoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir chamado (soft delete)", description = "Apenas gerentes")
     public void excluir(@PathVariable Long id) {
         Chamado c = repository.findById(id)

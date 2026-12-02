@@ -30,14 +30,14 @@ public class EstoqueController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar itens de estoque")
     public List<Estoque> listar() {
         return repository.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Buscar item por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Item encontrado"),
@@ -49,7 +49,7 @@ public class EstoqueController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar item de estoque")
     public Estoque criar(@Valid @RequestBody EstoqueCriarRequest request) {
         Estoque e = new Estoque();
@@ -67,7 +67,7 @@ public class EstoqueController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir item (soft delete)", description = "Apenas gerentes")
     public void excluir(@PathVariable Long id) {
         Estoque e = repository.findById(id)
@@ -78,7 +78,7 @@ public class EstoqueController {
     }
 
     @GetMapping("/baixo-estoque")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Itens abaixo do estoque mínimo")
     public List<Estoque> baixoEstoque() {
         return repository.findByAtivoTrueAndQuantidadeLessThanEqualEstoqueMinimo();

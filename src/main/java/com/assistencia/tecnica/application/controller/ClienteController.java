@@ -32,7 +32,7 @@ public class ClienteController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar clientes")
     public List<ClienteDTO> listar() {
         return repository.findAll().stream()
@@ -41,7 +41,7 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Buscar cliente por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Cliente encontrado"),
@@ -54,7 +54,7 @@ public class ClienteController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar cliente")
     public ClienteDTO criar(@Valid @RequestBody ClienteCriarRequest request) {
         Cliente c = new Cliente();
@@ -74,7 +74,7 @@ public class ClienteController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir cliente (soft delete)", description = "Apenas gerentes")
     public void excluir(@PathVariable Long id) {
         Cliente c = repository.findById(id)

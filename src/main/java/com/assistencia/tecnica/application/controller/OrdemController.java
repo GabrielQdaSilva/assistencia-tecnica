@@ -36,7 +36,7 @@ public class OrdemController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar ordens de serviço")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Lista retornada",
@@ -67,7 +67,7 @@ public class OrdemController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Buscar OS por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "OS encontrada",
@@ -79,7 +79,7 @@ public class OrdemController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar OS", description = "Cria uma nova ordem de serviço com status 'Na Fila' e dispara notificação")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "OS criada",
@@ -92,7 +92,7 @@ public class OrdemController {
     }
 
     @PatchMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Atualizar OS", description = "Atualização parcial com controle de versão otimista")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "OS atualizada",
@@ -106,7 +106,7 @@ public class OrdemController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir OS (soft delete)", description = "Apenas gerentes podem excluir")
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "OS excluída"),
@@ -118,7 +118,7 @@ public class OrdemController {
     }
 
     @PatchMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO')")
     @Operation(summary = "Alterar status da OS", description = "Muda o status respeitando a máquina de estados")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Status alterado",

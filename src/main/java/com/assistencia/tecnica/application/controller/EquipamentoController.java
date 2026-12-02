@@ -33,14 +33,14 @@ public class EquipamentoController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar equipamentos")
     public List<Equipamento> listar() {
         return repository.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Buscar equipamento por ID")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Equipamento encontrado"),
@@ -52,7 +52,7 @@ public class EquipamentoController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ROLE_GERENTE', 'ROLE_TECNICO', 'ROLE_ATENDENTE')")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar equipamento")
     public Equipamento criar(@Valid @RequestBody EquipamentoCriarRequest request) {
         var cliente = clienteRepository.findById(request.clienteId())
@@ -70,7 +70,7 @@ public class EquipamentoController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_GERENTE')")
+    @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir equipamento (soft delete)", description = "Apenas gerentes")
     public void excluir(@PathVariable Long id) {
         Equipamento e = repository.findById(id)

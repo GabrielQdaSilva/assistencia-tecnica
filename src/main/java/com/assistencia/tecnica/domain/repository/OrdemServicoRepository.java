@@ -54,5 +54,5 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
 
     boolean existsByIdAndAtivoTrue(Long id);
 
-    OrdemServico findByIdAndAtivoTrue(Long id);
+    Optional<OrdemServico> findByIdAndAtivoTrue(Long id);
 }
