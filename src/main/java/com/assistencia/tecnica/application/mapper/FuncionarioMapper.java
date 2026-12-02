@@ -2,11 +2,12 @@ package com.assistencia.tecnica.application.mapper;
 
 import com.assistencia.tecnica.application.dto.response.FuncionarioDTO;
 import com.assistencia.tecnica.domain.model.Funcionario;
+import org.springframework.stereotype.Component;
 
-public final class FuncionarioMapper {
-    private FuncionarioMapper() {}
+@Component
+public class FuncionarioMapper {
 
-    public static FuncionarioDTO toDto(Funcionario funcionario) {
+    public FuncionarioDTO toDto(Funcionario funcionario) {
         return new FuncionarioDTO(
             funcionario.getId(),
             funcionario.getNome(),

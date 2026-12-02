@@ -28,10 +28,10 @@ public class Estoque extends Auditable {
     @Column(name = "estoque_minimo", nullable = false)
     private Integer estoqueMinimo = 5;
 
-    @Column(name = "valor_custo", precision = 10, scale = 2)
+    @Column(name = "valor_custo")
     private Double valorCusto;
 
-    @Column(name = "valor_venda", precision = 10, scale = 2)
+    @Column(name = "valor_venda")
     private Double valorVenda;
 
     @Column(nullable = false)

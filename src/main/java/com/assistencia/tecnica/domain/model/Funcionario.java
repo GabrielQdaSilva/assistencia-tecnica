@@ -28,7 +28,7 @@ public class Funcionario extends Auditable {
     @Column(name = "email", unique = true)
     private String email;
 
-    @Column(name = "salario", precision = 10, scale = 2)
+    @Column(name = "salario")
     private Double salario;
 
     @Column(name = "senha_hash", nullable = false)
