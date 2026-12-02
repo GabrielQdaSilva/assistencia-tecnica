@@ -370,30 +370,50 @@ export class EquipamentosCrudComponent implements OnInit, OnDestroy {
     }
     this.loading = true;
     this.erroGeral = '';
-    this.clienteSearch = cliente?.nome ?? "";
-    const payload: UpdateEquipamentoRequest = {
-      clienteId: this.form.clienteId!,
-      this.clienteSearch = cliente?.nome ?? '';
-      marca: this.form.marca!,
-      modelo: this.form.modelo!,
-      numeroSerie: this.form.numeroSerie,
-      observacoes: this.form.observacoes
-    };
-    const op = this.editId
-      ? this.service.update(this.editId!, payload)
-      : this.service.create(payload);
-
-    op.pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => {
-        this.loading = false;
-        this.cancelar();
-        this.sucesso = 'Equipamento salvo.';
-        this.cdr.detectChanges();
-        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
-        this.listar();
-      },
-      error: () => { this.erroGeral = 'Erro ao salvar.'; this.loading = false; this.cdr.detectChanges(); }
-    });
+    const c = this.clientes.find(cl => cl.id === this.form.clienteId);
+    this.clienteSearch = c ? c.nome : '';
+    if (this.editId) {
+      const payload: UpdateEquipamentoRequest = {
+        clienteId: this.form.clienteId!,
+        marca: this.form.marca!,
+        modelo: this.form.modelo!,
+        numeroSerie: this.form.numeroSerie,
+        observacoes: this.form.observacoes
+      };
+      const op = this.service.update(this.editId!, payload);
+      op.pipe(takeUntil(this.destroy$)).subscribe({
+        next: () => {
+          this.loading = false;
+          this.cancelar();
+          this.sucesso = 'Equipamento atualizado.';
+          this.cdr.detectChanges();
+          setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
+          this.listar();
+        },
+        error: () => { this.erroGeral = 'Erro ao atualizar.'; this.loading = false; this.cdr.detectChanges(); }
+      });
+    } else {
+      const payload: CreateEquipamentoRequest = {
+        clienteId: this.form.clienteId!,
+        tipo: this.form.tipo ?? '',
+        marca: this.form.marca!,
+        modelo: this.form.modelo!,
+        numeroSerie: this.form.numeroSerie,
+        observacoes: this.form.observacoes
+      };
+      const op = this.service.create(payload);
+      op.pipe(takeUntil(this.destroy$)).subscribe({
+        next: () => {
+          this.loading = false;
+          this.cancelar();
+          this.sucesso = 'Equipamento cadastrado.';
+          this.cdr.detectChanges();
+          setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
+          this.listar();
+        },
+        error: () => { this.erroGeral = 'Erro ao cadastrar.'; this.loading = false; this.cdr.detectChanges(); }
+      });
+    }
   }
 
   toggleForm() {

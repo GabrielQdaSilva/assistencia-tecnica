@@ -45,4 +45,29 @@ export class EquipamentosService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
+
+  /* === Aliases em português (compatível com páginas existentes) === */
+  listar(params: ListQueryParams = {}): Observable<PaginatedResponse<Equipamento>> {
+    return this.list(params);
+  }
+
+  listarPorCliente(clienteId: number): Observable<Equipamento[]> {
+    return this.listByCliente(clienteId);
+  }
+
+  buscarPorId(id: number): Observable<Equipamento> {
+    return this.getById(id);
+  }
+
+  incluir(data: CreateEquipamentoRequest): Observable<Equipamento> {
+    return this.create(data);
+  }
+
+  editar(id: number, data: UpdateEquipamentoRequest): Observable<Equipamento> {
+    return this.update(id, data);
+  }
+
+  excluir(id: number): Observable<{ message: string }> {
+    return this.delete(id);
+  }
 }

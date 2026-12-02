@@ -50,8 +50,10 @@ public class OrdemService {
 
     @Transactional(readOnly = true)
     public OrdemDTO buscarPorId(Long id) {
-        OrdemServico ordem = ordemRepository.findByIdAndAtivoTrue(id)
-            .orElseThrow(() -> new ResourceNotFoundException("Ordem de serviço", id));
+        OrdemServico ordem = ordemRepository.findByIdAndAtivoTrue(id);
+        if (ordem == null) {
+            throw new ResourceNotFoundException("Ordem de serviço", id);
+        }
         return OrdemMapper.toDto(ordem);
     }
 

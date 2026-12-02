@@ -8,7 +8,8 @@ import { ClientesService } from '../../core/services/clientes.service';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
 import { EquipamentosService } from '../../core/services/equipamentos.service';
 import { AuthService } from '../../core/services/auth.service';
-import { OrdemServico, Cliente, Funcionario, Equipamento, Chamado } from '../../core/types/types';
+import { OrdemServico, Cliente, Funcionario, Equipamento, Chamado } from '../../core/types/api';
+import { CreateOrdemRequest } from '../../core/types/api';
 import { ClientesCrudComponent } from '../../components/crud/clientes-crud.component';
 import { EquipamentosCrudComponent } from '../../components/crud/equipamentos-crud.component';
 import { EstoqueCrudComponent } from '../../components/crud/estoque-crud.component';
@@ -1024,10 +1025,10 @@ export class AreaTecnicoComponent implements OnInit, OnDestroy {
       ordens: this.ordensService.listar()
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (r) => {
-        this.funcionarios = r.funcionarios;
-        this.clientes = r.clientes;
-        this.equipamentos = r.equipamentos;
-        this.ordens = r.ordens;
+        this.funcionarios = r.funcionarios.data || [];
+        this.clientes = r.clientes.data || [];
+        this.equipamentos = r.equipamentos.data || [];
+        this.ordens = r.ordens.data || [];
         this.consultar();
         this.loading = false;
         this.cdr.detectChanges();
@@ -1156,12 +1157,12 @@ export class AreaTecnicoComponent implements OnInit, OnDestroy {
       historico.push({ status: novoStatus, data: new Date().toISOString().replace('T', ' ').slice(0, 16), responsavel: user?.nome ?? 'Sistema' });
     }
 
-    const payload: OrdemServico = {
+    const payload: any = {
       tecnicoId: this.form.tecnicoId ?? 0,
       tecnicoNome: tecnico?.nome ?? '',
       clienteId: this.form.clienteId ?? 0,
       clienteNome: cliente?.nome ?? '',
-      equipamentoId: this.form.equipamentoId,
+      equipamentoId: this.form.equipamentoId ?? 0,
       equipamentoNome: equip ? `${equip.marca} ${equip.modelo}` : undefined,
       aparelho: this.form.aparelho ?? '',
       tipoAparelho: this.form.tipoAparelho ?? '',
@@ -1173,16 +1174,16 @@ export class AreaTecnicoComponent implements OnInit, OnDestroy {
       garantiaDias: this.form.garantiaDias ? Number(this.form.garantiaDias) : undefined,
       garantiaFim: this.form.garantiaDias ? new Date(Date.now() + Number(this.form.garantiaDias) * 86400000).toISOString().split('T')[0] : undefined,
       valorServico: this.form.valorServico ? Number(this.form.valorServico) : undefined,
-      valorPecas: this.form.valorPecas ? Number(this.form.valorPecas) : undefined,
-      valorTotal: (this.form.valorServico ? Number(this.form.valorServico) : 0) + (this.form.valorPecas ? Number(this.form.valorPecas) : 0) || undefined,
+      valorPecas: this.form.valorPecas ? Number(this.form.valorPecas) : 0,
+      valorTotal: ((this.form.valorServico ? Number(this.form.valorServico) : 0) + (this.form.valorPecas ? Number(this.form.valorPecas) : 0)),
       diagnosticos: this.form.diagnosticos,
       observacoes: this.form.observacoes,
       historico
     };
 
     const op = editando
-      ? this.ordensService.editar({ ...payload, id: this.editId! })
-      : this.ordensService.incluir(payload);
+      ? this.ordensService.editar(this.editId!, { ...payload })
+      : this.ordensService.incluir(payload as CreateOrdemRequest);
 
     op.pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
@@ -1254,7 +1255,7 @@ export class AreaTecnicoComponent implements OnInit, OnDestroy {
     const historico = o.historico ? [...o.historico] : [];
     historico.push({ status: novoStatus, data: new Date().toISOString().replace('T', ' ').slice(0, 16), responsavel: user?.nome ?? 'Sistema' });
 
-    this.ordensService.editar({ ...o, status: novoStatus as OrdemServico['status'], historico }).pipe(takeUntil(this.destroy$)).subscribe({
+    this.ordensService.editar(o.id!, { ...o, status: novoStatus as string }).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.mostrarToast(`Ordem #${o.id} movida para "${novoStatus}"`);
         this.carregarDados();

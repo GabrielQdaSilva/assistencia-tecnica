@@ -6,7 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { OrdensService } from '../../core/services/ordens.service';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
 import { AuthService } from '../../core/services/auth.service';
-import { OrdemServico, Funcionario } from '../../core/types/types';
+import { OrdemServico, Funcionario } from '../../core/types/api';
 import { MaskTelPipe } from '../../core/pipes/mask.pipes';
 
 @Component({
@@ -374,7 +374,8 @@ export class MinhaContaTecnicoComponent implements OnInit, OnDestroy {
 
     this.ordensService.listar().pipe(takeUntil(this.destroy$)).subscribe({
       next: (ordens) => {
-        this.minhasOs = ordens.filter(o => o.tecnicoId === userId);
+        const data = ordens.data || [];
+        this.minhasOs = data.filter(o => o.tecnicoId === userId);
         this.faturamentoPessoal = this.minhasOs
           .filter(o => o.status === 'Pronto' || o.status === 'Entregue')
           .reduce((s, o) => s + (o.valorTotal ?? 0), 0);
@@ -409,7 +410,7 @@ export class MinhaContaTecnicoComponent implements OnInit, OnDestroy {
     const userId = this.auth.getUser()?.id;
     if (!userId) return;
 
-    this.funcionariosService.editar({ ...this.perfilForm as Funcionario, id: userId })
+    this.funcionariosService.editar(userId, { ...this.perfilForm as Funcionario })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {

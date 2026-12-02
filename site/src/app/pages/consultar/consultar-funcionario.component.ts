@@ -2,7 +2,7 @@ import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
-import { Funcionario } from '../../core/types/types';
+import { Funcionario } from '../../core/types/api';
 
 @Component({
   selector: 'app-consultar-funcionario',
@@ -75,7 +75,7 @@ export class ConsultarFuncionarioComponent implements OnDestroy {
     this.encontrado = undefined;
     this.loading = true;
     this.service.buscarPorId(this.idBusca).pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.encontrado = d; this.loading = false; this.cdr.detectChanges(); },
+      next: d => { this.encontrado = d as Funcionario; this.loading = false; this.cdr.detectChanges(); },
       error: () => { this.erro = 'Funcionário não encontrado.'; this.loading = false; this.cdr.detectChanges(); }
     });
   }

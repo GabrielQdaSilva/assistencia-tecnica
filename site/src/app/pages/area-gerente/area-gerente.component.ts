@@ -9,7 +9,7 @@ import { FuncionariosService } from '../../core/services/funcionarios.service';
 import { EstoqueService } from '../../core/services/estoque.service';
 import { ChamadosService } from '../../core/services/chamados.service';
 import { AuthService } from '../../core/services/auth.service';
-import { OrdemServico, Cliente, Funcionario, EstoqueItem, Chamado } from '../../core/types/types';
+import { OrdemServico, Cliente, Funcionario, EstoqueItem, Chamado } from '../../core/types/api';
 import { ChamadosCrudComponent } from '../../components/crud/chamados-crud.component';
 import { FuncionariosCrudComponent } from '../../components/crud/funcionarios-crud.component';
 import { ClientesCrudComponent } from '../../components/crud/clientes-crud.component';
@@ -519,8 +519,8 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
 
   @ViewChild('graficoPizza') graficoPizzaRef!: ElementRef<HTMLCanvasElement>;
   @ViewChild('graficoBarras') graficoBarrasRef!: ElementRef<HTMLCanvasElement>;
-  private graficoPizza: Chart | null = null;
-  private graficoBarras: Chart | null = null;
+  private graficoPizza: any = null;
+  private graficoBarras: any = null;
 
   ordens: OrdemServico[] = [];
   funcionarios: Funcionario[] = [];
@@ -572,11 +572,11 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
       chamados: this.chamadosService.listar()
     }).pipe(takeUntil(this.destroy$)).subscribe({
       next: (r) => {
-        this.ordens = r.ordens;
-        this.funcionarios = r.funcionarios;
-        this.clientes = r.clientes;
-        this.estoque = r.estoque;
-        this.chamados = r.chamados;
+        this.ordens = r.ordens.data || [];
+        this.funcionarios = r.funcionarios.data || [];
+        this.clientes = r.clientes.data || [];
+        this.estoque = r.estoque.data || [];
+        this.chamados = r.chamados.data || [];
         this.calcularKPIs();
         this.renderGraficos();
         this.filtrarFaturamento();

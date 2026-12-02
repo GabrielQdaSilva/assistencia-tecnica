@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/types/types';
+import { Cliente } from '../../core/types/api';
 
 @Component({
   selector: 'app-cadastrar-cliente',
@@ -74,7 +74,7 @@ export class CadastrarClienteComponent implements OnDestroy {
     if (this.item.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.item.email)) { this.erro = 'Email inválido.'; return; }
     this.loading = true;
     this.erro = '';
-    this.service.incluir({ ...this.item, ativo: true }).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.incluir({ ...this.item }).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => this.router.navigate(['/clientes'], { queryParams: { _t: Date.now() } }),
       error: () => { this.erro = 'Erro ao cadastrar. Verifique a conexão.'; this.loading = false; }
     });

@@ -41,7 +41,7 @@ public class AuthController {
                           PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtUtil = jwtUtil;
-        this.funcionarioRepository = funcionionarioRepository;
+        this.funcionarioRepository = funcionarioRepository;
         this.funcionarioMapper = funcionarioMapper;
         this.passwordEncoder = passwordEncoder;
     }

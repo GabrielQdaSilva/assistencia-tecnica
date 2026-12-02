@@ -6,7 +6,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { OrdensService } from '../../core/services/ordens.service';
 import { ClientesService } from '../../core/services/clientes.service';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
-import { OrdemServico, Cliente, Funcionario } from '../../core/types/types';
+import { OrdemServico, Cliente, Funcionario } from '../../core/types/api';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
@@ -179,7 +179,7 @@ export class BuscaGlobalComponent implements OnInit, OnDestroy {
     const val = this.n(this.termo);
 
     this.ordensService.listar().pipe(takeUntil(this.destroy$)).subscribe(d => {
-      this.resultadosOrdens = d.filter(o =>
+      this.resultadosOrdens = d.data.filter(o =>
         this.n(o.clienteNome).includes(val) ||
         this.n(o.aparelho).includes(val) ||
         String(o.id).includes(val) ||
@@ -189,7 +189,7 @@ export class BuscaGlobalComponent implements OnInit, OnDestroy {
     });
 
     this.clientesService.listar().pipe(takeUntil(this.destroy$)).subscribe(d => {
-      this.resultadosClientes = d.filter(c =>
+      this.resultadosClientes = d.data.filter(c =>
         this.n(c.nome).includes(val) ||
         this.n(c.email).includes(val) ||
         String(c.id).includes(val)
@@ -197,7 +197,7 @@ export class BuscaGlobalComponent implements OnInit, OnDestroy {
     });
 
     this.funcionariosService.listar().pipe(takeUntil(this.destroy$)).subscribe(d => {
-      this.resultadosFuncionarios = d.filter(f =>
+      this.resultadosFuncionarios = d.data.filter(f =>
         this.n(f.nome).includes(val) ||
         this.n(f.email).includes(val) ||
         this.n(f.cargo).includes(val)

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap, catchError, of } from 'rxjs';
+import { BehaviorSubject, Observable, tap, catchError, of, map } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   LoginRequest,
@@ -33,6 +33,8 @@ export class AuthService {
   private readonly TOKEN_KEY = 'access_token';
   private readonly REFRESH_KEY = 'refresh_token';
   private readonly USER_KEY = 'auth_user';
+
+  private tentativasFalhas = 0;
 
   constructor(private http: HttpClient) {
     this.loadFromStorage();
@@ -93,17 +95,22 @@ export class AuthService {
     return p === 'funcionario' || p === 'gerente';
   }
 
+  getAttemptsRestantes(): number {
+    return Math.max(0, 5 - this.tentativasFalhas);
+  }
+
   /** Login funcionário via JWT */
   loginFuncionario(email: string, senha: string): Observable<AuthUser | null> {
     const payload: LoginRequest = { email, senha };
     return this.http.post<LoginResponse>(`${environment.apiUrl}/api/auth/login`, payload).pipe(
       tap(response => this.setSession(response)),
       catchError(() => {
+        this.tentativasFalhas++;
         this.clearStorage();
         this.userSubject.next(null);
         return of(null);
       }),
-      map(response => this.mapUserFromResponse(response))
+      map(response => this.mapUserFromResponse(response!))
     );
   }
 
@@ -136,6 +143,7 @@ export class AuthService {
   }
 
   private setSession(response: LoginResponse): void {
+    this.tentativasFalhas = 0;
     this.accessTokenSubject.next(response.accessToken);
     this.refreshTokenSubject.next(response.refreshToken);
     localStorage.setItem(this.TOKEN_KEY, response.accessToken);

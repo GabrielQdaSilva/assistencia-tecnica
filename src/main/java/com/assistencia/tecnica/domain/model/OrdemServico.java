@@ -15,6 +15,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Objects;
+import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
 
 @Entity
 @Table(name = "ordens")

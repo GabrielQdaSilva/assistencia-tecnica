@@ -41,4 +41,25 @@ export class ClientesService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
+
+  /* === Aliases em português (compatível com páginas existentes) === */
+  listar(params: ListQueryParams = {}): Observable<PaginatedResponse<Cliente>> {
+    return this.list(params);
+  }
+
+  buscarPorId(id: number): Observable<Cliente> {
+    return this.getById(id);
+  }
+
+  incluir(data: CreateClienteRequest): Observable<Cliente> {
+    return this.create(data);
+  }
+
+  editar(id: number, data: UpdateClienteRequest): Observable<Cliente> {
+    return this.update(id, data);
+  }
+
+  excluir(id: number): Observable<{ message: string }> {
+    return this.delete(id);
+  }
 }

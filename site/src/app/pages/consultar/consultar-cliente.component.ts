@@ -2,7 +2,7 @@ import { Component, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/types/types';
+import { Cliente } from '../../core/types/api';
 
 @Component({
   selector: 'app-consultar-cliente',
@@ -75,7 +75,7 @@ export class ConsultarClienteComponent implements OnDestroy {
     this.encontrado = undefined;
     this.loading = true;
     this.service.buscarPorId(this.idBusca).pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.encontrado = d; this.loading = false; this.cdr.detectChanges(); },
+      next: d => { this.encontrado = d as Cliente; this.loading = false; this.cdr.detectChanges(); },
       error: () => { this.erro = 'Cliente não encontrado.'; this.loading = false; this.cdr.detectChanges(); }
     });
   }

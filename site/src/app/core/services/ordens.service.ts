@@ -45,4 +45,29 @@ export class OrdensService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
+
+  /* === Aliases em português (compatível com páginas existentes) === */
+  listar(params: ListQueryParams = {}): Observable<PaginatedResponse<OrdemServico>> {
+    return this.list(params);
+  }
+
+  listarPorCliente(clienteId: number): Observable<OrdemServico[]> {
+    return this.listByCliente(clienteId);
+  }
+
+  buscarPorId(id: number): Observable<OrdemServico> {
+    return this.getById(id);
+  }
+
+  incluir(data: CreateOrdemRequest): Observable<OrdemServico> {
+    return this.create(data);
+  }
+
+  editar(id: number, data: UpdateOrdemRequest): Observable<OrdemServico> {
+    return this.update(id, data);
+  }
+
+  excluir(id: number): Observable<{ message: string }> {
+    return this.delete(id);
+  }
 }

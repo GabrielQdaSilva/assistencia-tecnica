@@ -1,6 +1,7 @@
 package com.assistencia.tecnica.application.service;
 
 import com.assistencia.tecnica.domain.enums.StatusNotificacao;
+import com.assistencia.tecnica.domain.model.NotificationOutbox;
 import com.assistencia.tecnica.domain.repository.NotificationOutboxRepository;
 import java.util.List;
 import org.springframework.scheduling.annotation.Scheduled;

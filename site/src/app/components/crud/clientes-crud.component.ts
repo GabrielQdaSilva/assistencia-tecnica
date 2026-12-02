@@ -400,12 +400,10 @@ export class ClientesCrudComponent implements OnInit, OnDestroy {
     let op: any;
     if (editando) {
       const original = this.todos.find(c => c.id === this.editId);
-        }
-      }
-      const payload: Cliente = { ...this.form as Cliente, ativo: true, historico: [...(original?.historico ?? []), ...historico] };
+      const payload: Cliente = { ...this.form as Cliente, ativo: true };
       op = this.service.update(this.editId!, payload);
     } else {
-      const payload: CreateClienteRequest = { ...this.form as Partial<Cliente>, ativo: true, tipo: this.form.tipo || 'PF' };
+      const payload: CreateClienteRequest = { ...this.form as any, tipo: this.form.tipo || 'PF' };
       op = this.service.create(payload);
     }
 

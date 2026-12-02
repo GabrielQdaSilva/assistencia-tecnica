@@ -20,13 +20,6 @@ public class OpenApiConfig {
                 .title("Assistência Técnica API")
                 .version("1.0.0")
                 .description("Backend Spring Boot para sistema de assistência técnica com notificações automáticas"))
-            .addSecurityItem(new SecurityRequirement().addList("bearerAuth"))
-            .components(new Components()
-                .addSecurityScheme("bearerAuth",
-                    new SecurityScheme()
-                        .type(SecurityScheme.Type.HTTP)
-                        .scheme("bearer")
-                        .bearerFormat("JWT")
-                        .description("Informe: Bearer <access_token>")));
+            .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
     }
 }

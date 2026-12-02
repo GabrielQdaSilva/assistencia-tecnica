@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/types/types';
+import { Cliente } from '../../core/types/api';
 
 @Component({
   selector: 'app-alterar-cliente',
@@ -63,8 +63,8 @@ export class AlterarClienteComponent implements OnInit, OnDestroy {
   ) {}
   ngOnInit() {
     const idParam = this.route.snapshot.paramMap.get('id')!;
-    this.service.buscarPorId(idParam).pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => this.item = d,
+    this.service.buscarPorId(Number(idParam)).pipe(takeUntil(this.destroy$)).subscribe({
+      next: d => this.item = d as Cliente,
       error: () => this.erro = 'Erro ao carregar dados do cliente.'
     });
   }
@@ -75,7 +75,7 @@ export class AlterarClienteComponent implements OnInit, OnDestroy {
   salvar() {
     this.loading = true;
     this.erro = '';
-    this.service.editar(this.item).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.editar(this.item.id!, this.item).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => this.router.navigate(['/clientes'], { queryParams: { _t: Date.now() } }),
       error: () => { this.erro = 'Erro ao salvar.'; this.loading = false; }
     });

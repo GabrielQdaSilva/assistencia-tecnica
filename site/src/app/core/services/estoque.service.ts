@@ -45,4 +45,25 @@ export class EstoqueService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
+
+  /* === Aliases em português === */
+  listar(params: ListQueryParams = {}): Observable<PaginatedResponse<EstoqueItem>> {
+    return this.list(params);
+  }
+
+  buscarPorId(id: number): Observable<EstoqueItem> {
+    return this.getById(id);
+  }
+
+  incluir(data: CreateEstoqueRequest): Observable<EstoqueItem> {
+    return this.create(data);
+  }
+
+  editar(id: number, data: UpdateEstoqueRequest): Observable<EstoqueItem> {
+    return this.update(id, data);
+  }
+
+  excluir(id: number): Observable<{ message: string }> {
+    return this.delete(id);
+  }
 }

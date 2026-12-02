@@ -36,4 +36,17 @@ export class MensagensService {
   markAsRead(id: number): Observable<Mensagem> {
     return this.http.patch<Mensagem>(`${this.baseUrl}/${id}/lida`, {});
   }
+
+  /* === Aliases em português === */
+  listar(params: ListQueryParams = {}): Observable<PaginatedResponse<Mensagem>> {
+    return this.list(params);
+  }
+
+  listarPorOrdem(ordemId: number): Observable<Mensagem[]> {
+    return this.listByOrdem(ordemId);
+  }
+
+  incluir(data: CreateMensagemRequest): Observable<Mensagem> {
+    return this.create(data);
+  }
 }

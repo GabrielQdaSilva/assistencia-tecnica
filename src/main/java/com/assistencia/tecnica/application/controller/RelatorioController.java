@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -69,19 +70,19 @@ public class RelatorioController {
                 Collectors.counting()
             ));
 
-        return Map.of(
-            "totalOrdens", ordens.size(),
-            "ordensNaFila", statusCounts.getOrDefault("NA_FILA", 0L),
-            "ordensEmAnalise", statusCounts.getOrDefault("EM_ANALISE", 0L),
-            "ordensPronto", statusCounts.getOrDefault("PRONTO", 0L),
-            "ordensEntregue", statusCounts.getOrDefault("ENTREGUE", 0L),
-            "ordensCancelado", statusCounts.getOrDefault("CANCELADO", 0L),
-            "clientesAtivos", clientes.size(),
-            "equipamentos", equipamentos.size(),
-            "itensBaixoEstoque", estoqueBaixo.size(),
-            "faturamentoTotal", faturamento,
-            "ticketMedio", ticketMedio
-        );
+        Map<String, Object> resultado = new HashMap<>();
+        resultado.put("totalOrdens", ordens.size());
+        resultado.put("ordensNaFila", statusCounts.getOrDefault("NA_FILA", 0L));
+        resultado.put("ordensEmAnalise", statusCounts.getOrDefault("EM_ANALISE", 0L));
+        resultado.put("ordensPronto", statusCounts.getOrDefault("PRONTO", 0L));
+        resultado.put("ordensEntregue", statusCounts.getOrDefault("ENTREGUE", 0L));
+        resultado.put("ordensCancelado", statusCounts.getOrDefault("CANCELADO", 0L));
+        resultado.put("clientesAtivos", clientes.size());
+        resultado.put("equipamentos", equipamentos.size());
+        resultado.put("itensBaixoEstoque", estoqueBaixo.size());
+        resultado.put("faturamentoTotal", faturamento);
+        resultado.put("ticketMedio", ticketMedio);
+        return resultado;
     }
 
     @GetMapping("/garantia-vencendo")

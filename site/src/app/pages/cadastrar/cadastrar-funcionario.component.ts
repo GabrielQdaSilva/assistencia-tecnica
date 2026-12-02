@@ -3,7 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
-import { Funcionario } from '../../core/types/types';
+import { Funcionario } from '../../core/types/api';
+import { CreateFuncionarioRequest } from '../../core/types/api';
 
 @Component({
   selector: 'app-cadastrar-funcionario',
@@ -66,7 +67,7 @@ export class CadastrarFuncionarioComponent implements OnDestroy {
     if (this.item.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.item.email)) { this.erro = 'Email inválido.'; return; }
     this.loading = true;
     this.erro = '';
-    this.service.incluir(this.item).pipe(takeUntil(this.destroy$)).subscribe({
+    this.service.incluir(this.item as any).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => this.router.navigate(['/funcionarios'], { queryParams: { _t: Date.now() } }),
       error: () => { this.erro = 'Erro ao cadastrar. Verifique a conexão.'; this.loading = false; }
     });

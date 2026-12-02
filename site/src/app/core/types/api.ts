@@ -29,9 +29,10 @@ export interface Funcionario {
   id: number;
   nome: string;
   cargo: string;
-  telefone?: string;
-  email?: string;
+  telefone: string;
+  email: string;
   salario?: number;
+  senha?: string;
   ativo: boolean;
   criadoEm: string;
   atualizadoEm: string;
@@ -60,8 +61,8 @@ export interface UpdateFuncionarioRequest {
 export interface Cliente {
   id: number;
   nome: string;
-  email?: string;
-  telefone?: string;
+  email: string;
+  telefone: string;
   cpfCnpj?: string;
   tipo?: 'PF' | 'PJ';
   endereco?: string;
@@ -93,11 +94,14 @@ export interface UpdateClienteRequest extends Partial<CreateClienteRequest> {}
 export interface Equipamento {
   id: number;
   clienteId: number;
+  clienteNome: string;
   cliente?: { id: number; nome: string };
   tipo: string;
   marca: string;
   modelo: string;
   numeroSerie?: string;
+  serial?: string;
+  imei?: string;
   defeito?: string;
   observacoes?: string;
   ativo: boolean;
@@ -121,26 +125,37 @@ export interface UpdateEquipamentoRequest extends Partial<CreateEquipamentoReque
 export interface OrdemServico {
   id: number;
   tecnicoId: number;
+  tecnicoNome: string;
   tecnico?: { id: number; nome: string; cargo: string };
   clienteId: number;
+  clienteNome: string;
   cliente?: { id: number; nome: string; telefone: string };
   equipamentoId: number;
+  equipamentoNome?: string;
   equipamento?: { id: number; marca: string; modelo: string };
   aparelho: string;
   tipoAparelho: string;
   defeito: string;
   diagnostico?: string;
+  diagnosticos?: string;
   solucao?: string;
   valorPecas: number;
   valorMaoObra: number;
+  valorServico?: number;
   valorTotal: number;
-  status: 'Na Fila' | 'Em Análise' | 'Pronto' | 'Entregue' | 'Cancelado';
+  status: string;
+  prioridade: string;
+  dataEntrada: string;
+  dataSaida?: string;
+  tempoEstimado?: number;
+  garantiaDias?: number;
   garantiaInicio?: string;
   garantiaFim?: string;
   observacoes?: string;
   ativo: boolean;
   criadoEm: string;
   atualizadoEm: string;
+  historico?: HistoricoOS[];
   itens?: ItemOrdem[];
   mensagens?: Mensagem[];
 }
@@ -182,7 +197,7 @@ export interface CreateItemOrdemRequest {
 }
 
 export interface UpdateOrdemRequest extends Partial<CreateOrdemRequest> {
-  status?: 'Na Fila' | 'Em Análise' | 'Pronto' | 'Entregue' | 'Cancelado';
+  status?: string;
 }
 
 /** Estoque */
@@ -226,6 +241,7 @@ export interface Mensagem {
   texto: string;
   lida: boolean;
   criadoEm: string;
+  data: string;
 }
 
 export interface CreateMensagemRequest {
@@ -239,13 +255,15 @@ export interface CreateMensagemRequest {
 export interface Chamado {
   id: number;
   clienteId: number;
+  clienteNome: string;
   cliente?: { id: number; nome: string; telefone: string };
   equipamentoId: number;
+  equipamentoNome?: string;
   equipamento?: { id: number; marca: string; modelo: string };
   ordemId?: number;
   ordem?: { id: number; status: string };
   descricao: string;
-  status: 'Aberto' | 'Em Andamento' | 'Resolvido' | 'Fechado';
+  status: string;
   observacoes?: string;
   data: string;
   criadoEm: string;
@@ -266,7 +284,7 @@ export interface CreateChamadoRequest {
   equipamentoId: number;
   ordemId?: number;
   descricao: string;
-  status?: 'Aberto' | 'Em Andamento' | 'Resolvido' | 'Fechado';
+  status?: string;
   observacoes?: string;
 }
 
@@ -311,6 +329,29 @@ export interface PaginatedResponse<T> {
   page: number;
   limit: number;
   totalPages: number;
+}
+
+/** Histórico de alterações */
+export interface HistoricoFuncionario {
+  campo: string;
+  valorAnterior: string;
+  valorNovo: string;
+  data: string;
+  responsavel: string;
+}
+
+export interface HistoricoCliente {
+  campo: string;
+  valorAnterior: string;
+  valorNovo: string;
+  data: string;
+  responsavel: string;
+}
+
+export interface HistoricoOS {
+  status: string;
+  data: string;
+  responsavel: string;
 }
 
 /** Query params for list endpoints */

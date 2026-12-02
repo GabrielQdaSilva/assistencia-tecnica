@@ -9,7 +9,7 @@ import { MensagensService } from '../../core/services/mensagens.service';
 import { ChamadosService } from '../../core/services/chamados.service';
 import { ChamadoMensagensService } from '../../core/services/chamado-mensagens.service';
 import { EquipamentosService } from '../../core/services/equipamentos.service';
-import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento } from '../../core/types/types';
+import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateChamadoRequest, CreateMensagemRequest } from '../../core/types/api';
 
 @Component({
   selector: 'app-minha-conta',
@@ -472,13 +472,13 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
     const userId = this.auth.getUser()?.id;
     if (!userId) return;
 
-    this.ordensService.listarPorCliente(userId).pipe(takeUntil(this.destroy$)).subscribe(d => this.pedidos = d);
+    this.ordensService.listarPorCliente(userId).pipe(takeUntil(this.destroy$)).subscribe(d => this.pedidos = d as any);
     this.atualizarMsgCounts();
     this.chamadosService.listarPorCliente(userId).pipe(takeUntil(this.destroy$)).subscribe(d => {
-      this.meusChamados = d.sort((a, b) => new Date(b.data).getTime() - new Date(a.data).getTime());
+      this.meusChamados = (d as any).sort((a: any, b: any) => new Date(b.data).getTime() - new Date(a.data).getTime());
       this.atualizarMsgCounts();
     });
-    this.equipamentosService.listarPorCliente(userId).pipe(takeUntil(this.destroy$)).subscribe(d => this.meusEquipamentos = d);
+    this.equipamentosService.listarPorCliente(userId).pipe(takeUntil(this.destroy$)).subscribe(d => this.meusEquipamentos = d as any);
   }
 
   statusClass(s: string): string {
@@ -506,12 +506,11 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
     const user = this.auth.getUser();
     if (!user) return;
 
-    const msg: Mensagem = {
+    const msg: CreateMensagemRequest = {
       ordemId: this.chatOrdemId,
       remetente: 'cliente',
       remetenteNome: user.nome,
       texto,
-      data: new Date().toISOString()
     };
 
     this.mensagensService.incluir(msg).pipe(takeUntil(this.destroy$)).subscribe({
@@ -528,10 +527,10 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
     if (!user || !this.chamadoForm.descricao.trim()) return;
 
     const equip = this.meusEquipamentos.find(e => e.id === this.chamadoForm.equipamentoId);
-    const chamado: Chamado = {
+    const chamado: any = {
       clienteId: user.id,
       clienteNome: user.nome,
-      equipamentoId: this.chamadoForm.equipamentoId || undefined,
+      equipamentoId: this.chamadoForm.equipamentoId || 0,
       equipamentoNome: equip ? `${equip.marca} ${equip.modelo}` : undefined,
       descricao: this.chamadoForm.descricao,
       status: 'Aberto',
@@ -539,7 +538,7 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
       observacoes: ''
     };
 
-    this.chamadosService.incluir(chamado).pipe(
+    this.chamadosService.incluir(chamado as CreateChamadoRequest).pipe(
       takeUntil(this.destroy$),
       switchMap((criado) => {
         this.showChamadoForm = false;
@@ -548,7 +547,7 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
         return this.chamadosService.listarPorCliente(user.id);
       })
     ).subscribe({
-      next: (d) => this.meusChamados = d,
+      next: (d) => this.meusChamados = (d as any),
       error: () => this.mostrarToast('Erro ao abrir chamado.', 'error')
     });
   }
@@ -589,6 +588,7 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
 
     this.sendingReply = true;
     const msg: ChamadoMensagem = {
+      id: 0,
       chamadoId: this.chamadoAberto.id,
       remetente: 'cliente',
       remetenteNome: user.nome,
@@ -596,7 +596,7 @@ export class MinhaContaComponent implements OnInit, OnDestroy {
       data: new Date().toISOString()
     };
 
-    this.chamadoMsgService.incluir(msg).pipe(
+    this.chamadoMsgService.incluir(msg as any).pipe(
       takeUntil(this.destroy$),
       switchMap(() => {
         this.convReplyTexto = '';

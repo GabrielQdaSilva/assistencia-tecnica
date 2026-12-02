@@ -69,7 +69,7 @@ public class ChamadoController {
         c.setCliente(cliente);
         c.setEquipamento(equipamento);
         c.setDescricao(request.descricao());
-        c.setStatus(request.status() != null ? request.status() : "ABERTO");
+        c.setStatus(request.status() != null ? Chamado.StatusChamado.valueOf(request.status()) : Chamado.StatusChamado.ABERTO);
         c.setObservacoes(request.observacoes());
         c.setData(Instant.now());
         return repository.save(c);

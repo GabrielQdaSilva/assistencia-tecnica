@@ -53,4 +53,6 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
     List<OrdemServico> findByAtivoTrueAndGarantiaFimIsNotNull();
 
     boolean existsByIdAndAtivoTrue(Long id);
+
+    OrdemServico findByIdAndAtivoTrue(Long id);
 }

@@ -358,7 +358,7 @@ export class EstoqueCrudComponent implements OnInit, OnDestroy {
   listar() {
     this.listLoading = true;
     this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.itens = d; this.listLoading = false; this.cdr.detectChanges(); },
+      next: d => { this.itens = d.data || []; this.listLoading = false; this.cdr.detectChanges(); },
       error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
     });
   }
@@ -385,16 +385,16 @@ export class EstoqueCrudComponent implements OnInit, OnDestroy {
     }
     this.loading = true;
     this.erroGeral = '';
-    const payload: EstoqueItem = {
+    const payload = {
       nome: this.form.nome!,
       quantidade: Number(this.form.quantidade),
       estoqueMinimo: Number(this.form.estoqueMinimo) || 1,
       valorCusto: Number(this.form.valorCusto) || 0,
       valorVenda: Number(this.form.valorVenda) || 0,
       categoria: this.form.categoria!
-    };
+    } as CreateEstoqueRequest;
     const op = this.editId
-      ? this.service.update({ ...payload, id: this.editId })
+      ? this.service.update(this.editId!, { ...payload })
       : this.service.create(payload);
 
     op.pipe(takeUntil(this.destroy$)).subscribe({

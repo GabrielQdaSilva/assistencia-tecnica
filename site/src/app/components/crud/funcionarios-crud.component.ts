@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
-import { Funcionario, HistoricoFuncionario } from '../../core/types/types';
+import { Funcionario, HistoricoFuncionario } from '../../core/types/api';
+import { CreateFuncionarioRequest } from '../../core/types/api';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -319,7 +320,7 @@ export class FuncionariosCrudComponent implements OnInit, OnDestroy {
   listar() {
     this.listLoading = true;
     this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.itens = d; this.listLoading = false; this.cdr.detectChanges(); },
+      next: d => { this.itens = d.data || []; this.listLoading = false; this.cdr.detectChanges(); },
       error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
     });
   }
@@ -365,9 +366,9 @@ export class FuncionariosCrudComponent implements OnInit, OnDestroy {
           historico.push({ campo, valorAnterior: ant, valorNovo: novo, data: new Date().toISOString(), responsavel });
         }
       }
-      op = this.service.update({ ...this.form as Funcionario, id: this.editId!, historico: [...(original?.historico ?? []), ...historico] });
+      op = this.service.update(this.editId!, { ...this.form as Funcionario });
     } else {
-      op = this.service.create(this.form as Funcionario);
+      op = this.service.create(this.form as CreateFuncionarioRequest);
     }
 
     op.pipe(takeUntil(this.destroy$)).subscribe({

@@ -41,4 +41,25 @@ export class FuncionariosService {
   delete(id: number): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(`${this.baseUrl}/${id}`);
   }
+
+  /* === Aliases em português (compatível com páginas existentes) === */
+  listar(params: ListQueryParams = {}): Observable<PaginatedResponse<Funcionario>> {
+    return this.list(params);
+  }
+
+  buscarPorId(id: number): Observable<Funcionario> {
+    return this.getById(id);
+  }
+
+  incluir(data: CreateFuncionarioRequest): Observable<Funcionario> {
+    return this.create(data);
+  }
+
+  editar(id: number, data: UpdateFuncionarioRequest): Observable<Funcionario> {
+    return this.update(id, data);
+  }
+
+  excluir(id: number): Observable<{ message: string }> {
+    return this.delete(id);
+  }
 }

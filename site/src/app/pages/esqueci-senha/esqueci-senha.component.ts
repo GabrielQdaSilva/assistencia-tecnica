@@ -104,14 +104,14 @@ export class EsqueciSenhaComponent implements OnDestroy {
     // Verifica se o email existe entre clientes ou funcionários
     this.clientesService.listar().pipe(takeUntil(this.destroy$)).subscribe({
       next: (clientes) => {
-        const c = clientes.find(x => x.email?.toLowerCase() === this.email.toLowerCase());
+        const c = clientes.data.find(x => x.email?.toLowerCase() === this.email.toLowerCase());
         if (c) {
           this.finalizarSucesso();
           return;
         }
         this.funcionariosService.listar().pipe(takeUntil(this.destroy$)).subscribe({
           next: (funcs) => {
-            const f = funcs.find(x => x.email?.toLowerCase() === this.email.toLowerCase());
+            const f = funcs.data.find(x => x.email?.toLowerCase() === this.email.toLowerCase());
             if (f) {
               this.finalizarSucesso();
             } else {

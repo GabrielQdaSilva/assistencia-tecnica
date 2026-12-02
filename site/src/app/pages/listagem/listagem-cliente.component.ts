@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 import { ClientesService } from '../../core/services/clientes.service';
-import { Cliente } from '../../core/types/types';
+import { Cliente } from '../../core/types/api';
 
 @Component({
   selector: 'app-listagem-cliente',
@@ -125,12 +125,12 @@ export class ListagemClienteComponent implements OnInit, OnDestroy {
   carregar() {
     this.erro = '';
     this.service.listar().pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.lista = d; this.cdr.detectChanges(); },
+      next: d => { this.lista = d.data || []; this.cdr.detectChanges(); },
       error: () => { this.erro = 'Erro ao conectar ao servidor.'; this.cdr.detectChanges(); }
     });
   }
   excluir(id: number | string) {
-    if (id) this.service.excluir(id).pipe(takeUntil(this.destroy$)).subscribe({
+    if (id) this.service.excluir(Number(id)).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => { this.lista = this.lista.filter(c => c.id !== id); this.cdr.detectChanges(); },
       error: () => { this.erro = 'Erro ao excluir.'; this.cdr.detectChanges(); }
     });

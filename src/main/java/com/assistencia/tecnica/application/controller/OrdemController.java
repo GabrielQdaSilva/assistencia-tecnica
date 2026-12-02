@@ -1,5 +1,6 @@
 package com.assistencia.tecnica.application.controller;
 
+import java.util.List;
 import com.assistencia.tecnica.application.dto.request.OrdemAtualizarRequest;
 import com.assistencia.tecnica.application.dto.request.OrdemCriarRequest;
 import com.assistencia.tecnica.application.dto.response.OrdemDTO;
@@ -50,12 +51,16 @@ public class OrdemController {
             @Parameter(description = "Busca por aparelho ou defeito") @RequestParam(required = false) String search,
             @PageableDefault(page = 0, size = 20) Pageable pageable) {
 
-        var lista = switch (true) {
-            case status != null -> ordemService.listarPorStatus(StatusOrdemServico.fromString(status));
-            case tecnicoId != null -> ordemService.listarPorTecnico(tecnicoId);
-            case clienteId != null -> ordemService.listarPorCliente(clienteId);
-            default -> ordemService.listarComFiltros(null, null, null, search);
-        };
+        List<OrdemDTO> lista;
+        if (status != null) {
+            lista = ordemService.listarPorStatus(StatusOrdemServico.fromString(status));
+        } else if (tecnicoId != null) {
+            lista = ordemService.listarPorTecnico(tecnicoId);
+        } else if (clienteId != null) {
+            lista = ordemService.listarPorCliente(clienteId);
+        } else {
+            lista = ordemService.listarComFiltros(null, null, null, search);
+        }
 
         var response = new PaginatedResponse<>(lista, lista.size(), 0, lista.size(), 1);
         return ResponseEntity.ok(response);
