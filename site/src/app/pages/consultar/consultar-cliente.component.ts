@@ -40,22 +40,22 @@ import { Cliente } from '../../core/types/types';
   `,
   styles: [`
     .form-card { max-width: 480px; margin: 0 auto; }
-    h2 { color: var(--text); font-size: 1.25rem; font-weight: 700; margin-bottom: 28px; }
-    .consulta-form .field { margin-bottom: 20px; }
-    .consulta-form .field label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 600; color: var(--text-muted); }
-    .consulta-form .field input { width: 100%; padding: 10px 14px; font-size: .9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); transition: all .15s; }
-    .consulta-form .field input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
-    .btn-block { width: 100%; justify-content: center; padding: 11px; font-size: .9rem; }
-    .btn-block:disabled { opacity: .5; cursor: not-allowed; }
-    .result-card { margin-top: 28px; padding: 22px; background: rgba(59,130,246,.06); border: 1px solid rgba(59,130,246,.15); border-radius: 10px; }
-    .result-card h3 { color: var(--text); font-size: 1rem; font-weight: 700; margin-bottom: 18px; }
-    .result-grid { display: grid; gap: 12px; }
-    .result-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+    h2 { color: var(--color-text-primary); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); }
+    .consulta-form .field { margin-bottom: var(--space-3); }
+    .consulta-form .field label { display: block; margin-bottom: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary); }
+    .consulta-form .field input { width: 100%; padding: var(--space-3); font-size: var(--font-size-sm); border: 1px solid var(--color-gray-300); border-radius: var(--radius-md); background: var(--color-white); color: var(--color-text-primary); transition: all var(--transition-fast); }
+    .consulta-form .field input:focus { border-color: var(--color-primary); outline: none; box-shadow: var(--focus-ring); background-color: var(--color-gray-50); }
+    .btn-block { width: 100%; justify-content: center; padding: var(--space-3); font-size: var(--font-size-sm); }
+    .btn-block:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result-card { margin-top: var(--space-4); padding: var(--space-4); background: var(--color-primary-light); border: 1px solid rgba(10,132,255,0.15); border-radius: var(--radius-md); }
+    .result-card h3 { color: var(--color-text-primary); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-3); }
+    .result-grid { display: grid; gap: var(--space-2); }
+    .result-item { display: flex; justify-content: space-between; padding: var(--space-1) 0; border-bottom: 1px solid var(--color-surface-border); }
     .result-item:last-child { border-bottom: none; }
-    .result-label { color: var(--text-muted); font-size: .82rem; }
-    .result-value { color: var(--text); font-size: .88rem; font-weight: 500; }
-    .consulta-erro { margin-top: 24px; padding: 14px; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); border-radius: 10px; color: var(--danger); font-size: .85rem; text-align: center; }
-    .loading-msg { margin-top: 24px; padding: 14px; background: rgba(59,130,246,.08); border-radius: 10px; color: var(--text-muted); font-size: .85rem; text-align: center; }
+    .result-label { color: var(--color-text-tertiary); font-size: var(--font-size-xs); }
+    .result-value { color: var(--color-text-primary); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+    .consulta-erro { margin-top: var(--space-3); padding: var(--space-3); background: var(--color-error-light); border: 1px solid rgba(255,59,48,0.25); border-radius: var(--radius-md); color: var(--color-error); font-size: var(--font-size-xs); text-align: center; }
+    .loading-msg { margin-top: var(--space-3); padding: var(--space-3); background: var(--color-primary-light); border-radius: var(--radius-md); color: var(--color-text-tertiary); font-size: var(--font-size-xs); text-align: center; }
   `]
 })
 export class ConsultarClienteComponent implements OnDestroy {

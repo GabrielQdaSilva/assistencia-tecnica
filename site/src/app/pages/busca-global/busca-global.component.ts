@@ -95,37 +95,55 @@ import { AuthService } from '../../core/services/auth.service';
     </div>
   `,
   styles: [`
-    .busca-page { min-height: 100vh; background: var(--bg); }
-    .busca-header { position: sticky; top: 0; z-index: 100; background: rgba(11,17,32,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
-    .busca-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
-    .busca-logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .busca-logo .accent { color: var(--primary); }
-    .busca-voltar { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; }
-    .busca-voltar:hover { background: var(--surface-hover); color: var(--text); }
-    .busca-main { max-width: 980px; margin: 0 auto; padding: 32px 24px; }
-    .busca-cabecalho { margin-bottom: 24px; }
-    .busca-cabecalho h1 { font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .busca-cabecalho p { color: var(--text-muted); font-size: .95rem; }
-    .busca-campo { display: flex; gap: 10px; margin-bottom: 32px; }
-    .inp-lg { padding: 14px 20px; font-size: 1rem; }
-    .busca-secao { margin-bottom: 28px; }
-    .busca-secao h2 { font-size: 1.1rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
-    .busca-lista { display: flex; flex-direction: column; gap: 10px; }
-    .busca-item { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; text-decoration: none; transition: all .2s; cursor: pointer; }
-    .busca-item:hover { border-color: var(--primary); transform: translateY(-1px); box-shadow: var(--shadow); }
+    .busca-page { min-height: 100vh; background: var(--color-gray-50); }
+    .busca-header {
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      background: var(--color-white);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-surface-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .busca-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-6); height: 72px; display: flex; align-items: center; justify-content: space-between; }
+    .busca-logo { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); text-decoration: none; }
+    .busca-logo .accent { color: var(--color-primary); }
+    .busca-voltar {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      background: var(--color-gray-100); border: 1px solid var(--color-gray-200);
+      color: var(--color-text-tertiary); cursor: pointer; transition: all var(--transition-fast);
+    }
+    .busca-voltar:hover { background: var(--color-gray-200); color: var(--color-text-primary); }
+    .busca-main { max-width: 980px; margin: 0 auto; padding: var(--space-6) var(--space-6); }
+    .busca-cabecalho { margin-bottom: var(--space-4); }
+    .busca-cabecalho h1 { font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-1); }
+    .busca-cabecalho p { color: var(--color-text-tertiary); font-size: var(--font-size-sm); }
+    .busca-campo { display: flex; gap: var(--space-3); margin-bottom: var(--space-4); }
+    .inp-lg { padding: var(--space-3) var(--space-4); font-size: var(--font-size-base); }
+    .busca-secao { margin-bottom: var(--space-4); }
+    .busca-secao h2 { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-3); }
+    .busca-lista { display: flex; flex-direction: column; gap: var(--space-2); }
+    .busca-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-3) var(--space-4); background: var(--color-white);
+      border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg);
+      text-decoration: none; transition: all var(--transition-base); cursor: pointer;
+      box-shadow: var(--card-shadow);
+    }
+    .busca-item:hover { border-color: var(--color-primary); transform: translateY(-1px); box-shadow: var(--shadow-md); }
     .busca-item-info { flex: 1; }
-    .busca-item-titulo { font-size: .95rem; font-weight: 700; color: var(--text); display: block; }
-    .busca-item-sub { font-size: .82rem; color: var(--text-muted); display: block; margin-top: 2px; }
-    .busca-item-status { font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 9999px; white-space: nowrap; }
-    .busca-item-badge { font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 9999px; background: var(--surface-hover); color: var(--text-muted); white-space: nowrap; }
-    .status-na-fila { background: var(--primary-light); color: var(--primary); }
-    .status-em-análise { background: rgba(234,179,8,.12); color: #fbbf24; }
-    .status-orçamento-aprovado { background: rgba(168,85,247,.12); color: #c084fc; }
-    .status-pronto { background: rgba(34,197,94,.12); color: #4ade80; }
-    .status-entregue { background: rgba(107,114,128,.12); color: #9ca3af; }
-    .status-ativo { background: rgba(34,197,94,.12); color: #4ade80; }
-    .status-inativo { background: rgba(107,114,128,.12); color: #9ca3af; }
-    .empty-state { text-align: center; padding: 60px 24px; color: var(--text-muted); }
+    .busca-item-titulo { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); display: block; }
+    .busca-item-sub { font-size: var(--font-size-xs); color: var(--color-text-tertiary); display: block; margin-top: var(--space-1); }
+    .busca-item-status { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); padding: 0.1875rem 0.625rem; border-radius: var(--radius-full); white-space: nowrap; }
+    .busca-item-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); padding: 0.1875rem 0.625rem; border-radius: var(--radius-full); background: var(--color-gray-100); color: var(--color-text-tertiary); white-space: nowrap; }
+    .status-na-fila { background: var(--color-primary-light); color: var(--color-primary); }
+    .status-em-análise { background: var(--color-warning-light); color: var(--color-warning); }
+    .status-orçamento-aprovado { background: var(--color-primary-light); color: var(--color-primary); }
+    .status-pronto { background: var(--color-success-light); color: var(--color-success); }
+    .status-entregue { background: var(--color-gray-200); color: var(--color-gray-700); }
+    .status-ativo { background: var(--color-success-light); color: var(--color-success); }
+    .status-inativo { background: var(--color-gray-200); color: var(--color-gray-700); }
+    .empty-state { text-align: center; padding: var(--space-12) var(--space-4); color: var(--color-text-tertiary); }
   `]
 })
 export class BuscaGlobalComponent implements OnInit, OnDestroy {

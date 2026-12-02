@@ -61,30 +61,52 @@ import { Funcionario } from '../../core/types/types';
     </div>
   `,
   styles: [`
-    .page-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: var(--shadow); }
-    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
-    .page-header h2 { color: var(--text); font-size: 1.25rem; font-weight: 700; }
-    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; background: var(--primary); color: #fff; font-size: .85rem; font-weight: 600; border-radius: 8px; text-decoration: none; transition: background .15s; }
-    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .page-card {
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      box-shadow: var(--card-shadow);
+    }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); flex-wrap: wrap; gap: var(--space-3); }
+    .page-header h2 { color: var(--color-text-primary); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin: 0; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4); background: var(--color-primary); color: #fff;
+      font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold);
+      border-radius: var(--radius-md); text-decoration: none; transition: all var(--transition-fast);
+      font-family: inherit;
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); color: #fff; transform: translateY(-1px); }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
-    thead tr { background: rgba(59,130,246,.08); }
-    th { color: var(--text-muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; padding: 12px 14px; text-align: left; }
-    td { padding: 12px 14px; color: var(--text); border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+    thead tr { background: var(--color-primary-light); }
+    th { color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); font-size: var(--font-size-xs); text-transform: uppercase; letter-spacing: 0.05em; padding: var(--space-3) var(--space-4); text-align: left; }
+    td { padding: var(--space-3) var(--space-4); color: var(--color-text-primary); border-bottom: 1px solid var(--color-surface-border); }
     tbody tr:last-child td { border-bottom: none; }
-    tbody tr:hover { background: var(--surface-hover); }
-    .cell-id { color: var(--text-muted); font-size: .8rem; width: 50px; }
-    .cell-nome { font-weight: 500; }
-    .acoes { display: flex; gap: 6px; }
-    .btn-sm { padding: 6px 14px; font-size: .78rem; font-weight: 600; border: none; border-radius: 6px; cursor: pointer; transition: all .15s; }
-    .btn-editar { background: rgba(59,130,246,.12); color: var(--primary); }
-    .btn-editar:hover { background: var(--primary); color: #fff; }
-    .btn-excluir { background: rgba(239,68,68,.12); color: var(--danger); }
-    .btn-excluir:hover { background: var(--danger); color: #fff; }
-    .vazio { text-align: center; color: var(--text-muted); font-style: italic; padding: 40px 16px !important; }
-    .erro { padding: 14px 18px; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); border-radius: 10px; color: var(--danger); font-size: .85rem; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .btn-rec { padding: 6px 14px; background: var(--danger); color: #fff; border: none; border-radius: 6px; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn-rec:hover { background: var(--danger-hover); }
+    tbody tr:hover { background: var(--color-gray-50); }
+    .cell-id { color: var(--color-text-tertiary); font-size: var(--font-size-xs); width: 50px; }
+    .cell-nome { font-weight: var(--font-weight-medium); }
+    .acoes { display: flex; gap: var(--space-2); }
+    .btn-sm {
+      padding: var(--space-2) var(--space-4); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
+      border: none; border-radius: var(--radius-sm); cursor: pointer; transition: all var(--transition-fast);
+    }
+    .btn-editar { background: var(--color-primary-light); color: var(--color-primary); }
+    .btn-editar:hover { background: var(--color-primary); color: #fff; }
+    .btn-excluir { background: var(--color-error-light); color: var(--color-error); }
+    .btn-excluir:hover { background: var(--color-error); color: #fff; }
+    .vazio { text-align: center; color: var(--color-text-tertiary); font-style: italic; padding: var(--space-6) var(--space-3); }
+    .erro {
+      padding: var(--space-3) var(--space-4); background: var(--color-error-light);
+      border: 1px solid rgba(255,59,48,0.25); border-radius: var(--radius-md);
+      color: var(--color-error); font-size: var(--font-size-sm); margin-bottom: var(--space-4);
+      display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    }
+    .btn-rec {
+      padding: var(--space-2) var(--space-4); background: var(--color-error); color: #fff;
+      border: none; border-radius: var(--radius-sm); font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold); cursor: pointer; white-space: nowrap;
+    }
+    .btn-rec:hover { background: var(--color-primary-hover); }
   `]
 })
 export class ListagemFuncionarioComponent implements OnInit, OnDestroy {

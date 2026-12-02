@@ -40,15 +40,15 @@ import { Cliente } from '../../core/types/types';
   `,
   styles: [`
     .form-card { max-width: 480px; margin: 0 auto; }
-    h2 { color: var(--text); font-size: 1.25rem; font-weight: 700; margin-bottom: 28px; }
-    .field { margin-bottom: 20px; }
-    .field label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 600; color: var(--text-muted); }
-    .field input { width: 100%; padding: 10px 14px; font-size: .9rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); transition: all .15s; }
-    .field input::placeholder { color: var(--text-muted); opacity: .6; }
-    .field input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(59,130,246,.12); }
-    .btn-block { width: 100%; justify-content: center; padding: 11px; margin-top: 8px; font-size: .9rem; }
-    .btn-block:disabled { opacity: .5; cursor: not-allowed; }
-    .erro-msg { color: var(--danger); font-size: .85rem; margin-bottom: 16px; padding: 10px 14px; background: rgba(239,68,68,.1); border-radius: 8px; text-align: center; }
+    h2 { color: var(--color-text-primary); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); }
+    .field { margin-bottom: var(--space-3); }
+    .field label { display: block; margin-bottom: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary); }
+    .field input { width: 100%; padding: var(--space-3); font-size: var(--font-size-sm); border: 1px solid var(--color-gray-300); border-radius: var(--radius-md); background: var(--color-white); color: var(--color-text-primary); transition: all var(--transition-fast); }
+    .field input::placeholder { color: var(--color-text-tertiary); opacity: 0.6; }
+    .field input:focus { border-color: var(--color-primary); outline: none; box-shadow: var(--focus-ring); background-color: var(--color-gray-50); }
+    .btn-block { width: 100%; justify-content: center; padding: var(--space-3); margin-top: var(--space-2); font-size: var(--font-size-sm); }
+    .btn-block:disabled { opacity: 0.6; cursor: not-allowed; }
+    .erro-msg { color: var(--color-error); font-size: var(--font-size-xs); margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--color-error-light); border-radius: var(--radius-md); text-align: center; }
   `]
 })
 export class AlterarClienteComponent implements OnInit, OnDestroy {

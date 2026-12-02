@@ -158,48 +158,54 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     </div>
   `,
   styles: [`
-    :host { display: flex; flex-direction: column; gap: 24px; }
-    .chamados-crud { display: flex; flex-direction: column; gap: 24px; }
-    .crud-bar { display: flex; gap: 8px; }
+    :host { display: flex; flex-direction: column; gap: var(--space-5); }
+    .chamados-crud { display: flex; flex-direction: column; gap: var(--space-5); }
+    .crud-bar { display: flex; gap: var(--space-2); }
     .form-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
-      border-left: 3px solid var(--primary);
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      border-left: 3px solid var(--color-primary);
+      box-shadow: var(--card-shadow);
     }
-    .form-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
-    .form-actions { display: flex; gap: 10px; margin-top: 16px; }
-    .btn-sec { padding: 11px 24px; background: var(--surface-hover); color: var(--text); border: none; border-radius: 8px; font-size: .9rem; font-weight: 500; cursor: pointer; }
-    .btn-sec:hover { background: var(--border); }
+    .form-card h3 { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-3); color: var(--color-text-primary); }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+    .form-actions { display: flex; gap: var(--space-3); margin-top: var(--space-4); }
+    .btn-sec {
+      padding: var(--space-3) var(--space-6); background: var(--color-gray-100); color: var(--color-text-primary);
+      border: none; border-radius: var(--radius-md); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium);
+      cursor: pointer; transition: all var(--transition-fast); font-family: inherit;
+    }
+    .btn-sec:hover { background: var(--color-gray-200); }
     .consult-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 24px;
-      border-left: 3px solid rgba(59,130,246,.4);
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-xl); padding: var(--space-6);
+      border-left: 3px solid var(--color-primary);
+      box-shadow: var(--card-shadow);
     }
-    .consult-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 16px; color: var(--text); }
-    .consult-row { display: flex; gap: 10px; align-items: center; }
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 24px; }
-    .modal-content { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; max-width: 640px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid var(--border); }
-    .modal-header h3 { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .modal-close { background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
-    .modal-close:hover { background: var(--surface-hover); color: var(--text); }
-    .modal-body { padding: 20px 24px; overflow-y: auto; flex: 1; }
-    .edit-status { display: flex; gap: 10px; margin-bottom: 20px; align-items: center; }
-    .conversa-thread { max-height: 300px; overflow-y: auto; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .msg { padding: 10px 14px; border-radius: 10px; max-width: 80%; }
-    .msg-cliente { align-self: flex-start; background: var(--surface-hover); border: 1px solid var(--border); }
-    .msg-tecnico { align-self: flex-end; background: rgba(6,182,212,.1); border: 1px solid rgba(6,182,212,.2); }
-    .msg-header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-    .msg-header strong { font-size: .78rem; color: var(--text); }
-    .msg-time { font-size: .7rem; color: var(--text-muted); }
-    .msg p { font-size: .85rem; color: var(--text); margin: 0; }
-    .reply-box { display: flex; gap: 10px; align-items: flex-end; }
+    .consult-card h3 { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-3); color: var(--color-text-primary); }
+    .consult-row { display: flex; gap: var(--space-2); align-items: center; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: var(--z-modal-backdrop); padding: var(--space-4); }
+    .modal-content { background: var(--color-white); border: 1px solid var(--color-surface-border); border-radius: var(--radius-xl); max-width: 640px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-2xl); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); border-bottom: 1px solid var(--color-surface-border); }
+    .modal-header h3 { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+    .modal-close { background: none; border: none; color: var(--color-text-tertiary); font-size: 1.5rem; cursor: pointer; padding: var(--space-1); border-radius: var(--radius-sm); }
+    .modal-close:hover { background: var(--color-gray-100); color: var(--color-text-primary); }
+    .modal-body { padding: var(--space-4); overflow-y: auto; flex: 1; }
+    .edit-status { display: flex; gap: var(--space-3); margin-bottom: var(--space-4); align-items: center; }
+    .conversa-thread { max-height: 300px; overflow-y: auto; margin-bottom: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+    .msg { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); max-width: 80%; }
+    .msg-cliente { align-self: flex-start; background: var(--color-gray-100); border: 1px solid var(--color-surface-border); }
+    .msg-tecnico { align-self: flex-end; background: var(--color-primary-light); border: 1px solid rgba(10,132,255,0.2); }
+    .msg-header { display: flex; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-1); }
+    .msg-header strong { font-size: var(--font-size-xs); color: var(--color-text-primary); }
+    .msg-time { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+    .msg p { font-size: var(--font-size-sm); color: var(--color-text-primary); margin: 0; }
+    .reply-box { display: flex; gap: var(--space-2); align-items: flex-end; }
     .reply-box .btn-primary { white-space: nowrap; }
-    .inp-error { border-color: var(--danger); }
-    .inp-error:focus { box-shadow: 0 0 0 3px rgba(239,68,68,.1); }
-    .field-required { color: var(--danger); margin-left: 2px; }
-    .field-error { display: block; color: var(--danger); font-size: .75rem; margin-top: 4px; }
+    .inp-error { border-color: var(--color-error); }
+    .inp-error:focus { box-shadow: 0 0 0 3px rgba(255,59,48,0.1); }
+    .field-required { color: var(--color-error); margin-left: var(--space-1); }
+    .field-error { display: block; color: var(--color-error); font-size: var(--font-size-xs); margin-top: var(--space-1); }
   `]
 })
 export class ChamadosCrudComponent implements OnDestroy, OnInit {

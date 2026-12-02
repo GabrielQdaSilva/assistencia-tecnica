@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -15,27 +15,29 @@ import { AuthService } from '../../core/services/auth.service';
       <div class="login-container">
         <div class="login-card">
           <div class="login-header">
-            <div class="login-welcome">
-              <span class="welcome-tag">Bem-vindo à</span>
-              <div class="login-logo">
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="1.5">
+            <div class="login-brand">
+              <div class="brand-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.5">
                   <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
                 </svg>
-                <span>Prime <span class="accent">Assistência</span></span>
+              </div>
+              <div class="brand-text">
+                <span class="brand-name">Prime</span>
+                <span class="brand-accent">Assistência</span>
               </div>
             </div>
-            <p class="login-sub">{{ papel === 'funcionario' ? 'Faça login para acessar o painel de ordens de serviço' : 'Acompanhe seus pedidos, converse conosco e abra chamados' }}</p>
+            <p class="login-sub">{{ papel === 'funcionario' ? 'Acesse o painel técnico para gerenciar ordens de serviço' : 'Acompanhe seus pedidos, converse conosco e abra chamados' }}</p>
           </div>
 
           <!-- Role Selector -->
           <div class="papel-switch">
             <button class="papel-btn" [class.active]="papel === 'funcionario'" (click)="papel = 'funcionario'">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Sou Técnico
+              Técnico
             </button>
             <button class="papel-btn" [class.active]="papel === 'cliente'" (click)="papel = 'cliente'">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Sou Cliente
+              Cliente
             </button>
           </div>
 
@@ -76,135 +78,248 @@ import { AuthService } from '../../core/services/auth.service';
             <a routerLink="/">← Voltar ao site</a>
             @if (papel === 'cliente') {
               <span class="sep">·</span>
-              <a routerLink="/cadastro">Cadastre-se</a>
+              <a routerLink="/cadastro">Criar conta</a>
             }
             <span class="sep">·</span>
             <a routerLink="/esqueci-senha">Esqueci minha senha</a>
           </div>
 
-            @if (papel === 'cliente') {
-              <div class="login-info">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                Ao entrar, você poderá acompanhar o status dos seus pedidos, conversar com nossos técnicos e abrir chamados de suporte.
-              </div>
-            }
+          @if (papel === 'cliente') {
+            <div class="login-info">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              Ao entrar, você acompanha o status dos pedidos, conversa com técnicos e abre chamados.
+            </div>
+          }
 
-            @if (attemptsRestantes < 5 && attemptsRestantes > 0) {
-              <div class="login-info login-info-warn">
-                Tentativas restantes: {{ attemptsRestantes }}
-              </div>
-            }
-            @if (attemptsRestantes === 0) {
-              <div class="login-erro">
-                Muitas tentativas. Aguarde 1 minuto.
-              </div>
-            }
+          @if (attemptsRestantes < 5 && attemptsRestantes > 0) {
+            <div class="login-info login-info-warn">
+              Tentativas restantes: {{ attemptsRestantes }}
+            </div>
+          }
+          @if (attemptsRestantes === 0) {
+            <div class="login-erro">
+              Muitas tentativas. Aguarde 1 minuto.
+            </div>
+          }
         </div>
       </div>
     </div>
   `,
   styles: [`
     .login-page {
-      min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      position: relative; overflow: hidden;
-      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      background: var(--color-gray-50);
     }
     .login-bg {
-      position: fixed; inset: 0;
+      position: fixed;
+      inset: 0;
       background:
-        radial-gradient(ellipse at 20% 50%, rgba(6,182,212,.1) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(14,116,144,.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 50% 80%, rgba(8,145,178,.06) 0%, transparent 50%);
+        radial-gradient(ellipse at 20% 40%, rgba(10, 132, 255, 0.10) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(94, 92, 230, 0.08) 0%, transparent 50%);
       pointer-events: none;
+      z-index: 0;
     }
     .login-container {
-      position: relative; z-index: 1;
-      width: 100%; max-width: 440px; padding: 24px;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      padding: var(--space-6);
     }
     .login-card {
-      background: rgba(17,24,39,.9);
+      background: var(--color-white);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid rgba(255,255,255,.06);
-      border-radius: 20px; padding: 36px 32px;
-      box-shadow: 0 24px 80px rgba(0,0,0,.5);
+      border: 1px solid var(--color-gray-200);
+      border-radius: var(--radius-2xl);
+      padding: var(--space-10) var(--space-8);
+      box-shadow: var(--shadow-xl);
     }
-    .login-header { text-align: center; margin-bottom: 24px; }
-    .login-welcome { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 12px; }
-    .welcome-tag { font-size: .78rem; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
-    .login-logo { display: flex; align-items: center; gap: 10px; font-size: 1.3rem; font-weight: 800; color: var(--text); }
-    .login-logo .accent { color: var(--primary); }
-    .login-sub { font-size: .84rem; color: var(--text-muted); line-height: 1.4; }
+    .login-header { text-align: center; margin-bottom: var(--space-6); }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-lg);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.2);
+    }
+    .brand-text { text-align: left; }
+    .brand-name {
+      font-size: var(--font-size-xl);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-primary);
+      display: block;
+      letter-spacing: var(--letter-spacing-tight);
+    }
+    .brand-accent {
+      color: var(--color-primary);
+      font-weight: var(--font-weight-bold);
+    }
+    .login-sub {
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+      line-height: var(--line-height-relaxed);
+    }
 
     .papel-switch {
-      display: flex; gap: 8px; margin-bottom: 24px;
-      background: rgba(255,255,255,.03); border-radius: 10px; padding: 4px;
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+      background: var(--color-gray-100);
+      border-radius: var(--radius-lg);
+      padding: var(--space-1);
     }
     .papel-btn {
-      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px; border-radius: 8px; border: none;
-      background: transparent; color: var(--text-muted); font-size: .85rem; font-weight: 600;
-      cursor: pointer; transition: all .2s;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      border: none;
+      background: transparent;
+      color: var(--color-text-tertiary);
+      font-size: var(--font-size-sm);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: all var(--transition-fast);
     }
-    .papel-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
-    .papel-btn.active { background: var(--primary-light); color: var(--primary); }
+    .papel-btn:hover { color: var(--color-text-primary); background: var(--color-gray-200); }
+    .papel-btn.active { background: var(--color-primary); color: var(--color-white); }
     .papel-btn svg { flex-shrink: 0; }
 
     .login-erro {
-      display: flex; align-items: center; gap: 10px;
-      padding: 12px 16px; margin-bottom: 20px;
-      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2);
-      border-radius: 10px; color: #f87171; font-size: .85rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      background: var(--color-error-light);
+      border: 1px solid rgba(255, 59, 48, 0.2);
+      border-radius: var(--radius-md);
+      color: var(--color-error);
+      font-size: var(--font-size-sm);
     }
 
-    .login-form { display: flex; flex-direction: column; gap: 18px; }
-    .field { display: flex; flex-direction: column; gap: 7px; }
-    .field label { font-size: .8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .login-form { display: flex; flex-direction: column; gap: var(--space-4); }
+    .field { display: flex; flex-direction: column; gap: var(--space-2); }
+    .field label {
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
     .field-input {
-      display: flex; align-items: center; gap: 12px;
-      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
-      border-radius: 10px; padding: 0 14px;
-      transition: all .2s;
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--color-gray-50);
+      border: 1px solid var(--color-gray-300);
+      border-radius: var(--radius-md);
+      padding: 0 var(--space-3);
+      transition: all var(--transition-fast);
     }
-    .field-input:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(6,182,212,.1); background: rgba(6,182,212,.04); }
-    .field-input svg { color: var(--text-muted); flex-shrink: 0; }
+    .field-input:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: var(--focus-ring);
+      background: var(--color-white);
+    }
+    .field-input svg { color: var(--color-text-tertiary); flex-shrink: 0; }
     .field-input input {
-      flex: 1; background: transparent; border: none; outline: none;
-      padding: 14px 0; color: var(--text); font-size: .95rem;
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: var(--space-3) 0;
+      color: var(--color-text-primary);
+      font-size: var(--font-size-base);
     }
-    .field-input input::placeholder { color: var(--text-muted); opacity: .5; }
+    .field-input input::placeholder { color: var(--color-text-tertiary); opacity: 0.6; }
 
     .btn-login {
-      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-      width: 100%; padding: 15px 24px; margin-top: 4px;
-      background: linear-gradient(135deg, var(--primary), #0e7490);
-      color: #fff; border: none; border-radius: 10px;
-      font-size: 1rem; font-weight: 600; cursor: pointer;
-      transition: all .25s;       box-shadow: 0 4px 20px rgba(6,182,212,.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      width: 100%;
+      padding: var(--space-3) var(--space-6);
+      margin-top: var(--space-2);
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-base);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.25);
     }
-    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(6,182,212,.35); }
-    .btn-login:disabled { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-login:hover:not(:disabled) {
+      background: var(--color-primary-hover);
+      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.35);
+      transform: translateY(-1px);
+    }
+    .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
     .spinner {
-      width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.3);
-      border-top-color: #fff; border-radius: 50%;
-      animation: spin .6s linear infinite;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: var(--radius-full);
+      animation: spin 0.6s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .login-footer { text-align: center; margin-top: 24px; }
-    .login-footer a { color: var(--text-muted); font-size: .85rem; text-decoration: none; transition: color .2s; }
-    .login-footer a:hover { color: var(--primary); }
-
-    .login-info-warn { background: rgba(249,115,22,.08) !important; border-color: rgba(249,115,22,.15) !important; color: #fb923c !important; }
-    .login-info-warn svg { color: #fb923c !important; }
-    .login-info {
-      display: flex; align-items: flex-start; gap: 8px;
-      margin-top: 20px; padding: 12px 14px;
-      background: rgba(6,182,212,.06); border: 1px solid rgba(6,182,212,.1);
-      border-radius: 10px; font-size: .78rem; color: var(--text-muted); line-height: 1.5;
+    .login-footer {
+      text-align: center;
+      margin-top: var(--space-6);
     }
-    .login-info svg { flex-shrink: 0; margin-top: 2px; color: var(--primary); }
+    .login-footer a {
+      color: var(--color-text-tertiary);
+      font-size: var(--font-size-sm);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+    .login-footer a:hover { color: var(--color-primary); }
+    .sep { color: var(--color-gray-400); margin: 0 var(--space-2); }
+
+    .login-info-warn {
+      background: rgba(255, 159, 10, 0.08);
+      border-color: rgba(255, 159, 10, 0.2);
+      color: var(--color-warning);
+    }
+    .login-info {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-primary-light);
+      border: 1px solid rgba(10, 132, 255, 0.2);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+      line-height: var(--line-height-relaxed);
+    }
+    .login-info svg { flex-shrink: 0; margin-top: 2px; color: var(--color-primary); }
   `]
 })
 export class LoginComponent implements OnDestroy {

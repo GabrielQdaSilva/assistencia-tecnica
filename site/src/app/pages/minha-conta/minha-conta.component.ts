@@ -242,168 +242,185 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento } from '.
     </div>
   `,
   styles: [`
-    .cliente-page { min-height: 100vh; background: var(--bg); }
+    .cliente-page { min-height: 100vh; background: var(--color-gray-50); }
 
     .cliente-header {
-      position: sticky; top: 0; z-index: 100;
-      background: rgba(11,17,32,.92); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: var(--z-sticky);
+      background: var(--color-white);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-surface-border);
+      box-shadow: var(--shadow-sm);
     }
     .cliente-header-inner {
-      max-width: 980px; margin: 0 auto; padding: 0 24px;
-      height: 64px; display: flex; align-items: center; justify-content: space-between;
+      max-width: 980px; margin: 0 auto; padding: 0 var(--space-6);
+      height: 72px; display: flex; align-items: center; justify-content: space-between;
     }
-    .cliente-logo { font-size: 1.1rem; font-weight: 700; color: var(--text); text-decoration: none; }
-    .cliente-logo .accent { color: var(--primary); }
-    .cliente-header-right { display: flex; align-items: center; gap: 14px; }
+    .cliente-logo { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); text-decoration: none; }
+    .cliente-logo .accent { color: var(--color-primary); }
+    .cliente-header-right { display: flex; align-items: center; gap: var(--space-3); }
     .cliente-badge {
-      font-size: .8rem; font-weight: 600; padding: 6px 16px;
-      background: var(--primary-light); color: var(--primary);
-      border-radius: 12px;
+      font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); padding: var(--space-2) var(--space-4);
+      background: var(--color-primary-light); color: var(--color-primary);
+      border-radius: var(--radius-md);
     }
     .cliente-logout {
       display: flex; align-items: center; justify-content: center;
-      width: 34px; height: 34px; border-radius: 8px;
-      background: transparent; border: 1px solid var(--border);
-      color: var(--text-muted); cursor: pointer; transition: all .2s;
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      background: var(--color-gray-100); border: 1px solid var(--color-gray-200);
+      color: var(--color-text-tertiary); cursor: pointer; transition: all var(--transition-fast);
     }
-    .cliente-logout:hover { background: rgba(239,68,68,.1); color: #f87171; border-color: rgba(239,68,68,.2); }
+    .cliente-logout:hover { background: var(--color-error-light); color: var(--color-error); border-color: var(--color-error-light); }
 
-    .cliente-main { max-width: 980px; margin: 0 auto; padding: 32px 24px; }
-    .cliente-welcome { margin-bottom: 28px; }
-    .cliente-welcome h1 { font-size: 1.6rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .cliente-welcome p { color: var(--text-muted); font-size: .95rem; }
+    .cliente-main { max-width: 980px; margin: 0 auto; padding: var(--space-6) var(--space-6); }
+    .cliente-welcome { margin-bottom: var(--space-5); }
+    .cliente-welcome h1 { font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-1); }
+    .cliente-welcome p { color: var(--color-text-tertiary); font-size: var(--font-size-sm); }
 
-    .cliente-tabs { display: flex; gap: 0; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+    .cliente-tabs {
+      display: flex; gap: 0; margin-bottom: var(--space-4);
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-lg); padding: var(--space-1); box-shadow: var(--card-shadow);
+    }
     .cliente-tab {
-      flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 12px 20px; background: transparent; color: var(--text-muted);
-      border: none; cursor: pointer; font-size: .85rem; font-weight: 600;
-      border-radius: 8px; transition: all .2s;
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+      padding: var(--space-3) var(--space-4); background: transparent; color: var(--color-text-tertiary);
+      border: none; cursor: pointer; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium);
+      border-radius: var(--radius-md); transition: all var(--transition-fast);
     }
-    .cliente-tab:hover { color: var(--text); background: var(--surface-hover); }
-    .cliente-tab.active { color: #fff; background: var(--primary); }
+    .cliente-tab:hover { color: var(--color-text-primary); background: var(--color-gray-100); }
+    .cliente-tab.active { color: #fff; background: var(--color-primary); }
     .cliente-tab svg { flex-shrink: 0; }
 
     .section-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 16px; padding: 28px;
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--card-shadow);
     }
-    .section-card h2 { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 20px; }
-    .empty-state { text-align: center; padding: 40px; color: var(--text-muted); }
+    .section-card h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
+    .empty-state { text-align: center; padding: var(--space-8); color: var(--color-text-tertiary); }
 
-    .pedidos-grid { display: flex; flex-direction: column; gap: 14px; }
+    .pedidos-grid { display: flex; flex-direction: column; gap: var(--space-3); }
     .pedido-card {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 20px; transition: all .2s;
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-lg); padding: var(--space-4); transition: all var(--transition-fast);
+      box-shadow: var(--card-shadow);
     }
-    .pedido-card:hover { border-color: rgba(6,182,212,.2); }
-    .pedido-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .pedido-id { font-weight: 700; color: var(--text); font-size: .95rem; }
+    .pedido-card:hover { border-color: var(--color-primary); }
+    .pedido-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
+    .pedido-id { font-weight: var(--font-weight-bold); color: var(--color-text-primary); font-size: var(--font-size-sm); }
     .pedido-status {
-      display: inline-block; padding: 4px 12px; border-radius: 20px;
-      font-size: .75rem; font-weight: 600;
+      display: inline-block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);
+      font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
     }
-    .status-na-fila { background: var(--primary-light); color: var(--primary); }
-    .status-em-análise { background: rgba(234,179,8,.12); color: #fbbf24; }
-    .status-orçamento-aprovado { background: rgba(168,85,247,.12); color: #c084fc; }
-    .status-pronto { background: rgba(34,197,94,.12); color: #4ade80; }
-    .status-entregue { background: rgba(107,114,128,.12); color: #9ca3af; }
-    .pedido-body { margin-bottom: 12px; }
-    .pedido-info { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
-    .pedido-info strong { font-size: 1rem; color: var(--text); }
-    .pedido-info span { font-size: .8rem; color: var(--text-muted); }
-    .pedido-defeito { font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
+    .status-na-fila { background: var(--color-primary-light); color: var(--color-primary); }
+    .status-em-análise { background: var(--color-warning-light); color: var(--color-warning); }
+    .status-orçamento-aprovado { background: var(--color-primary-light); color: var(--color-primary); }
+    .status-pronto { background: var(--color-success-light); color: var(--color-success); }
+    .status-entregue { background: var(--color-gray-200); color: var(--color-gray-700); }
+    .pedido-body { margin-bottom: var(--space-3); }
+    .pedido-info { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-1); }
+    .pedido-info strong { font-size: var(--font-size-sm); color: var(--color-text-primary); }
+    .pedido-info span { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+    .pedido-defeito { font-size: var(--font-size-xs); color: var(--color-text-tertiary); line-height: var(--line-height-relaxed); }
     .pedido-diagnostico {
-      margin-top: 10px; padding: 10px 14px;
-      background: var(--primary-light); border-radius: 8px;
-      font-size: .83rem; color: var(--text-muted); line-height: 1.5;
+      margin-top: var(--space-2); padding: var(--space-3);
+      background: var(--color-primary-light); border-radius: var(--radius-md);
+      font-size: var(--font-size-xs); color: var(--color-text-tertiary); line-height: var(--line-height-relaxed);
     }
-    .pedido-diagnostico strong { color: var(--text); }
-    .pedido-footer { display: flex; gap: 20px; font-size: .8rem; color: var(--text-muted); }
-    .pedido-valor { font-weight: 700; color: var(--primary); }
-    .pedido-prazo { color: var(--text-muted); }
+    .pedido-diagnostico strong { color: var(--color-text-primary); }
+    .pedido-footer { display: flex; gap: var(--space-4); font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+    .pedido-valor { font-weight: var(--font-weight-bold); color: var(--color-primary); }
+    .pedido-prazo { color: var(--color-text-tertiary); }
 
-    .chat-select { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .chat-select label { font-weight: 600; color: var(--text-muted); font-size: .85rem; white-space: nowrap; }
+    .chat-select { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3); }
+    .chat-select label { font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary); font-size: var(--font-size-xs); white-space: nowrap; }
     .chat-box {
-      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+      border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg); overflow: hidden;
+      box-shadow: var(--card-shadow);
     }
     .chat-msgs {
-      max-height: 360px; overflow-y: auto; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
+      max-height: 360px; overflow-y: auto; padding: var(--space-4);
+      display: flex; flex-direction: column; gap: var(--space-3);
     }
-    .chat-empty { text-align: center; color: var(--text-muted); font-size: .85rem; padding: 20px; }
+    .chat-empty { text-align: center; color: var(--color-text-tertiary); font-size: var(--font-size-xs); padding: var(--space-5); }
     .chat-msg {
-      max-width: 80%; padding: 12px 16px; border-radius: 12px;
-      font-size: .87rem; line-height: 1.5;
+      max-width: 80%; padding: var(--space-3); border-radius: var(--radius-md);
+      font-size: var(--font-size-sm); line-height: var(--line-height-relaxed);
     }
     .chat-cliente {
-      align-self: flex-end; background: var(--primary-light);
-      border-bottom-right-radius: 4px;
+      align-self: flex-end; background: var(--color-primary-light);
+      border-bottom-right-radius: var(--radius-sm);
     }
     .chat-tecnico {
-      align-self: flex-start; background: var(--surface-hover);
-      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+      align-self: flex-start; background: var(--color-gray-100);
+      border: 1px solid var(--color-surface-border); border-bottom-left-radius: var(--radius-sm);
     }
-    .chat-msg-header { display: flex; gap: 8px; margin-bottom: 4px; font-size: .78rem; }
-    .chat-msg-header strong { color: var(--text); }
-    .chat-msg-time { color: var(--text-muted); }
-    .chat-msg p { color: var(--text-muted); }
+    .chat-msg-header { display: flex; gap: var(--space-2); margin-bottom: var(--space-1); font-size: var(--font-size-xs); }
+    .chat-msg-header strong { color: var(--color-text-primary); }
+    .chat-msg-time { color: var(--color-text-tertiary); }
+    .chat-msg p { color: var(--color-text-tertiary); margin: 0; }
     .chat-input {
-      display: flex; gap: 8px; padding: 12px 16px;
-      border-top: 1px solid var(--border); background: var(--bg);
+      display: flex; gap: var(--space-2); padding: var(--space-3);
+      border-top: 1px solid var(--color-surface-border); background: var(--color-gray-50);
     }
 
-    .chamados-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .chamados-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
     .chamados-header h2 { margin-bottom: 0; }
-    .chamado-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; padding: 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; }
-    .form-actions { display: flex; gap: 10px; }
-    .chamados-lista { display: flex; flex-direction: column; gap: 12px; }
+    .chamado-form {
+      display: flex; flex-direction: column; gap: var(--space-3);
+      margin-bottom: var(--space-4); padding: var(--space-4);
+      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-lg); box-shadow: var(--card-shadow);
+    }
+    .form-actions { display: flex; gap: var(--space-3); }
+    .chamados-lista { display: flex; flex-direction: column; gap: var(--space-3); }
     .chamado-card {
-      padding: 16px 20px; background: var(--bg); border: 1px solid var(--border);
-      border-radius: 10px; display: flex; flex-direction: column; gap: 8px;
+      padding: var(--space-3) var(--space-4); background: var(--color-white);
+      border: 1px solid var(--color-surface-border);
+      border-radius: var(--radius-md); display: flex; flex-direction: column; gap: var(--space-2);
+      box-shadow: var(--card-shadow);
     }
     .chamado-top { display: flex; align-items: center; justify-content: space-between; }
-    .chamado-id { font-weight: 700; font-size: .9rem; color: var(--text); }
+    .chamado-id { font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); color: var(--color-text-primary); }
     .chamado-status {
-      display: inline-block; padding: 3px 10px; border-radius: 12px;
-      font-size: .72rem; font-weight: 600;
+      display: inline-block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-md);
+      font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
     }
-    .ch-status-aberto { background: var(--primary-light); color: var(--primary); }
-    .ch-status-em-andamento { background: rgba(234,179,8,.12); color: #fbbf24; }
-    .ch-status-resolvido { background: rgba(34,197,94,.12); color: #4ade80; }
-    .ch-status-fechado { background: rgba(107,114,128,.12); color: #9ca3af; }
-    .chamado-desc { font-size: .85rem; color: var(--text-muted); line-height: 1.5; }
-    .chamado-equip { font-size: .8rem; color: var(--text-muted); }
-    .chamado-data { font-size: .78rem; color: var(--text-muted); }
-    .chamado-card { cursor: pointer; transition: all .15s; }
-    .chamado-card:hover { border-color: var(--primary); }
-    .chamado-card-ativo { border-color: var(--primary); border-left: 3px solid var(--primary); }
-    .chamado-footer { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-    .chamado-msgs { font-size: .75rem; color: var(--primary); font-weight: 600; margin-left: auto; }
+    .ch-status-aberto { background: var(--color-primary-light); color: var(--color-primary); }
+    .ch-status-em-andamento { background: var(--color-warning-light); color: var(--color-warning); }
+    .ch-status-resolvido { background: var(--color-success-light); color: var(--color-success); }
+    .ch-status-fechado { background: var(--color-gray-200); color: var(--color-gray-700); }
+    .chamado-desc { font-size: var(--font-size-xs); color: var(--color-text-tertiary); line-height: var(--line-height-relaxed); }
+    .chamado-equip { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+    .chamado-data { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+    .chamado-card { cursor: pointer; transition: all var(--transition-fast); }
+    .chamado-card:hover { border-color: var(--color-primary); }
+    .chamado-card-ativo { border-color: var(--color-primary); border-left: 3px solid var(--color-primary); }
+    .chamado-footer { display: flex; gap: var(--space-4); align-items: center; flex-wrap: wrap; }
+    .chamado-msgs { font-size: var(--font-size-xs); color: var(--color-primary); font-weight: var(--font-weight-semibold); margin-left: auto; }
 
 
     .conversa-thread {
-      margin: -8px 0 8px; padding: 16px 20px;
-      background: var(--surface); border: 1px solid var(--border); border-top: none;
-      border-radius: 0 0 10px 10px;
-      display: flex; flex-direction: column; gap: 10px;
+      margin: -var(--space-1) 0 var(--space-1); padding: var(--space-4);
+      background: var(--color-white); border: 1px solid var(--color-surface-border); border-top: none;
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      display: flex; flex-direction: column; gap: var(--space-3);
+      box-shadow: var(--card-shadow);
     }
-    .conversa-empty { text-align: center; padding: 20px; color: var(--text-muted); font-size: .85rem; }
-    .conv-msg { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); }
-    .conv-cliente { background: var(--primary-light); margin-right: 40px; }
-    .conv-equipe { background: var(--surface-hover); margin-left: 40px; }
-    .conv-msg-header { display: flex; gap: 10px; align-items: center; margin-bottom: 4px; flex-wrap: wrap; }
-    .conv-msg-header strong { font-size: .8rem; color: var(--text); }
-    .conv-role { font-size: .68rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-    .conv-time { font-size: .7rem; color: var(--text-muted); margin-left: auto; }
-    .conv-text { font-size: .85rem; color: var(--text); line-height: 1.5; margin: 0; white-space: pre-wrap; }
-    .conv-reply { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .conversa-empty { text-align: center; padding: var(--space-5); color: var(--color-text-tertiary); font-size: var(--font-size-xs); }
+    .conv-msg { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); border: 1px solid var(--color-surface-border); }
+    .conv-cliente { background: var(--color-primary-light); margin-right: var(--space-6); }
+    .conv-equipe { background: var(--color-gray-100); margin-left: var(--space-6); }
+    .conv-msg-header { display: flex; gap: var(--space-2); align-items: center; margin-bottom: var(--space-1); flex-wrap: wrap; }
+    .conv-msg-header strong { font-size: var(--font-size-xs); color: var(--color-text-primary); }
+    .conv-role { font-size: var(--font-size-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.04em; }
+    .conv-time { font-size: var(--font-size-xs); color: var(--color-text-tertiary); margin-left: auto; }
+    .conv-text { font-size: var(--font-size-sm); color: var(--color-text-primary); line-height: var(--line-height-relaxed); margin: 0; white-space: pre-wrap; }
+    .conv-reply { display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-1); }
     .conv-reply .inp-area { width: 100%; }
     .conv-reply-bar { display: flex; align-items: center; justify-content: space-between; }
-    .conv-hint { font-size: .72rem; color: var(--text-muted); }
-    .conv-fechado { text-align: center; padding: 12px; color: var(--text-muted); font-size: .82rem; font-style: italic; }
+    .conv-hint { font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
+    .conv-fechado { text-align: center; padding: var(--space-3); color: var(--color-text-tertiary); font-size: var(--font-size-xs); font-style: italic; }
 
   `]
 })

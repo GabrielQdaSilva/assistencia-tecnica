@@ -33,8 +33,8 @@ import { CommonModule } from '@angular/common';
     }
   `,
   styles: [`
-    .icon-danger { color: var(--danger); }
-    .icon-warn { color: #fbbf24; }
+    .icon-danger { color: var(--color-error); }
+    .icon-warn { color: var(--color-warning); }
   `]
 })
 export class ConfirmDialogComponent {

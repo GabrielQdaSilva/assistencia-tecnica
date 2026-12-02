@@ -1,20 +1,69 @@
+@import './styles/design-tokens.css';
+
 :host {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  background-color: var(--color-gray-50);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-system);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+button { font-family: inherit; }
+
 main:not(.home-layout) {
   flex: 1;
-  padding: 32px 24px;
-  max-width: 1120px;
+  padding: var(--space-6) var(--space-4);
+  max-width: 1280px;
   width: 100%;
-  margin: 60px auto 0;
+  margin: 80px auto 0;
 }
+
 main.home-layout {
   flex: 1;
   width: 100%;
-  margin-top: 60px;
+  margin-top: 80px;
 }
+
 main.no-header {
   margin-top: 0;
+}
+
+/* Toast container positioning */
+.toast-container {
+  z-index: var(--z-toast);
+}
+
+/* ============ Responsive ================================================ */
+
+@media (max-width: 768px) {
+  main:not(.home-layout) {
+    padding: var(--space-4) var(--space-3);
+    margin-top: 48px;
+  }
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  .btn { width: 100%; justify-content: center; }
+}
+
+@media (max-width: 640px) {
+  main:not(.home-layout) { padding: var(--space-3); }
+  .btn-lg { width: 100%; }
 }
