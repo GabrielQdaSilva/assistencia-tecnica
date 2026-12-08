@@ -48,10 +48,13 @@ public class OrdemController {
             @Parameter(description = "Filtrar por status") @RequestParam(required = false) String status,
             @Parameter(description = "ID do técnico") @RequestParam(required = false) Long tecnicoId,
             @Parameter(description = "ID do cliente") @RequestParam(required = false) Long clienteId,
+            @Parameter(description = "Filtrar por prioridade (BAIXA, NORMAL, ALTA, URGENTE)") @RequestParam(required = false) String prioridade,
+            @Parameter(description = "Data início (ISO 8601)") @RequestParam(required = false) String dataInicio,
+            @Parameter(description = "Data fim (ISO 8601)") @RequestParam(required = false) String dataFim,
             @Parameter(description = "Busca por aparelho ou defeito") @RequestParam(required = false) String search,
             @PageableDefault(page = 0, size = 20) Pageable pageable) {
 
-        var page = ordemService.listarComFiltrosPaginado(status, tecnicoId, clienteId, search, pageable);
+        var page = ordemService.listarComFiltrosPaginado(status, tecnicoId, clienteId, prioridade, dataInicio, dataFim, search, pageable);
 
         var response = new PaginatedResponse<>(
             page.getContent(),

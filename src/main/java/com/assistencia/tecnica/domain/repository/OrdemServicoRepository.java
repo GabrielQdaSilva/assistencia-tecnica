@@ -29,6 +29,9 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
         AND (:status IS NULL OR o.status = :status)
         AND (:tecnicoId IS NULL OR o.tecnico.id = :tecnicoId)
         AND (:clienteId IS NULL OR o.cliente.id = :clienteId)
+        AND (:prioridade IS NULL OR o.prioridade = :prioridade)
+        AND (:dataInicio IS NULL OR o.criadoEm >= :dataInicio)
+        AND (:dataFim IS NULL OR o.criadoEm <= :dataFim)
         AND (:search IS NULL OR (LOWER(o.aparelho) LIKE LOWER(CONCAT('%', :search, '%'))
              OR LOWER(o.defeito) LIKE LOWER(CONCAT('%', :search, '%'))))
         ORDER BY o.criadoEm DESC
@@ -37,6 +40,9 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
             @Param("status") StatusOrdemServico status,
             @Param("tecnicoId") Long tecnicoId,
             @Param("clienteId") Long clienteId,
+            @Param("prioridade") com.assistencia.tecnica.domain.enums.Prioridade prioridade,
+            @Param("dataInicio") java.time.Instant dataInicio,
+            @Param("dataFim") java.time.Instant dataFim,
             @Param("search") String search);
 
     @Query("""
@@ -48,6 +54,9 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
         AND (:status IS NULL OR o.status = :status)
         AND (:tecnicoId IS NULL OR o.tecnico.id = :tecnicoId)
         AND (:clienteId IS NULL OR o.cliente.id = :clienteId)
+        AND (:prioridade IS NULL OR o.prioridade = :prioridade)
+        AND (:dataInicio IS NULL OR o.criadoEm >= :dataInicio)
+        AND (:dataFim IS NULL OR o.criadoEm <= :dataFim)
         AND (:search IS NULL OR (LOWER(o.aparelho) LIKE LOWER(CONCAT('%', :search, '%'))
              OR LOWER(o.defeito) LIKE LOWER(CONCAT('%', :search, '%'))))
         ORDER BY o.criadoEm DESC
@@ -56,6 +65,9 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
             @Param("status") StatusOrdemServico status,
             @Param("tecnicoId") Long tecnicoId,
             @Param("clienteId") Long clienteId,
+            @Param("prioridade") com.assistencia.tecnica.domain.enums.Prioridade prioridade,
+            @Param("dataInicio") java.time.Instant dataInicio,
+            @Param("dataFim") java.time.Instant dataFim,
             @Param("search") String search,
             Pageable pageable);
 
@@ -63,12 +75,18 @@ public interface OrdemServicoRepository extends JpaRepository<OrdemServico, Long
             + " AND (:status IS NULL OR o.status = :status)"
             + " AND (:tecnicoId IS NULL OR o.tecnico.id = :tecnicoId)"
             + " AND (:clienteId IS NULL OR o.cliente.id = :clienteId)"
+            + " AND (:prioridade IS NULL OR o.prioridade = :prioridade)"
+            + " AND (:dataInicio IS NULL OR o.criadoEm >= :dataInicio)"
+            + " AND (:dataFim IS NULL OR o.criadoEm <= :dataFim)"
             + " AND (:search IS NULL OR (LOWER(o.aparelho) LIKE LOWER(CONCAT('%', :search, '%'))"
             + " OR LOWER(o.defeito) LIKE LOWER(CONCAT('%', :search, '%'))))")
     Long countWithFilters(
             @Param("status") StatusOrdemServico status,
             @Param("tecnicoId") Long tecnicoId,
             @Param("clienteId") Long clienteId,
+            @Param("prioridade") com.assistencia.tecnica.domain.enums.Prioridade prioridade,
+            @Param("dataInicio") java.time.Instant dataInicio,
+            @Param("dataFim") java.time.Instant dataFim,
             @Param("search") String search);
 
     List<OrdemServico> findByAtivoTrueOrderByCriadoEmDesc();

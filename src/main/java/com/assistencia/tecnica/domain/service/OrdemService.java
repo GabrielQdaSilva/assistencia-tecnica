@@ -88,31 +88,67 @@ public class OrdemService {
     }
 
     @Transactional(readOnly = true)
-    public List<OrdemDTO> listarComFiltros(String status, Long tecnicoId, Long clienteId, String search) {
+    public List<OrdemDTO> listarComFiltros(String status, Long tecnicoId, Long clienteId, String prioridade, String dataInicio, String dataFim, String search) {
         StatusOrdemServico statusEnum = null;
         if (status != null && !status.isBlank()) {
             statusEnum = StatusOrdemServico.fromString(status);
         }
-        return ordemRepository.findWithFilters(statusEnum, tecnicoId, clienteId, search)
+        com.assistencia.tecnica.domain.enums.Prioridade prioridadeEnum = null;
+        if (prioridade != null && !prioridade.isBlank()) {
+            prioridadeEnum = com.assistencia.tecnica.domain.enums.Prioridade.valueOf(prioridade.toUpperCase());
+        }
+        java.time.Instant inicio = null;
+        if (dataInicio != null && !dataInicio.isBlank()) {
+            inicio = java.time.Instant.parse(dataInicio);
+        }
+        java.time.Instant fim = null;
+        if (dataFim != null && !dataFim.isBlank()) {
+            fim = java.time.Instant.parse(dataFim);
+        }
+        return ordemRepository.findWithFilters(statusEnum, tecnicoId, clienteId, prioridadeEnum, inicio, fim, search)
             .stream().map(OrdemMapper::toDto).toList();
     }
 
     @Transactional(readOnly = true)
-    public long contarComFiltros(String status, Long tecnicoId, Long clienteId, String search) {
+    public long contarComFiltros(String status, Long tecnicoId, Long clienteId, String prioridade, String dataInicio, String dataFim, String search) {
         StatusOrdemServico statusEnum = null;
         if (status != null && !status.isBlank()) {
             statusEnum = StatusOrdemServico.fromString(status);
         }
-        return ordemRepository.countWithFilters(statusEnum, tecnicoId, clienteId, search);
+        com.assistencia.tecnica.domain.enums.Prioridade prioridadeEnum = null;
+        if (prioridade != null && !prioridade.isBlank()) {
+            prioridadeEnum = com.assistencia.tecnica.domain.enums.Prioridade.valueOf(prioridade.toUpperCase());
+        }
+        java.time.Instant inicio = null;
+        if (dataInicio != null && !dataInicio.isBlank()) {
+            inicio = java.time.Instant.parse(dataInicio);
+        }
+        java.time.Instant fim = null;
+        if (dataFim != null && !dataFim.isBlank()) {
+            fim = java.time.Instant.parse(dataFim);
+        }
+        return ordemRepository.countWithFilters(statusEnum, tecnicoId, clienteId, prioridadeEnum, inicio, fim, search);
     }
 
     @Transactional(readOnly = true)
-    public Page<OrdemDTO> listarComFiltrosPaginado(String status, Long tecnicoId, Long clienteId, String search, Pageable pageable) {
+    public Page<OrdemDTO> listarComFiltrosPaginado(String status, Long tecnicoId, Long clienteId, String prioridade, String dataInicio, String dataFim, String search, Pageable pageable) {
         StatusOrdemServico statusEnum = null;
         if (status != null && !status.isBlank()) {
             statusEnum = StatusOrdemServico.fromString(status);
         }
-        return ordemRepository.findWithFiltersPaginado(statusEnum, tecnicoId, clienteId, search, pageable)
+        com.assistencia.tecnica.domain.enums.Prioridade prioridadeEnum = null;
+        if (prioridade != null && !prioridade.isBlank()) {
+            prioridadeEnum = com.assistencia.tecnica.domain.enums.Prioridade.valueOf(prioridade.toUpperCase());
+        }
+        java.time.Instant inicio = null;
+        if (dataInicio != null && !dataInicio.isBlank()) {
+            inicio = java.time.Instant.parse(dataInicio);
+        }
+        java.time.Instant fim = null;
+        if (dataFim != null && !dataFim.isBlank()) {
+            fim = java.time.Instant.parse(dataFim);
+        }
+        return ordemRepository.findWithFiltersPaginado(statusEnum, tecnicoId, clienteId, prioridadeEnum, inicio, fim, search, pageable)
             .map(OrdemMapper::toDto);
     }
 
