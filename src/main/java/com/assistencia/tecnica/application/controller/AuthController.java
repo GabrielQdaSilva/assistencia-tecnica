@@ -27,7 +27,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -37,17 +36,6 @@ public class AuthController {
     private static final int MAX_TENTATIVAS = 5;
     private static final long BLOQUEIO_MS = 5 * 60 * 1000; // 5 minutos
 
-    private static final class Tentativa {
-        int contador;
-        long primeiroFalha;
-
-        Tentativa(int contador, long primeiroFalha) {
-            this.contador = contador;
-            this.primeiroFalha = primeiroFalha;
-        }
-    }
-
-    private final ConcurrentHashMap<String, Tentativa> tentativas = new ConcurrentHashMap<>();
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
     private final FuncionarioRepository funcionarioRepository;
@@ -79,11 +67,12 @@ public class AuthController {
     })
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request,
                                               HttpServletRequest httpRequest) {
-        String chave = ((httpRequest.getRemoteAddr() != null ? httpRequest.getRemoteAddr() : "desconhecido")
-                + ":" + request.email()).toLowerCase();
-        Tentativa tentativa = tentativas.get(chave);
-        if (tentativa != null && tentativa.contador >= MAX_TENTATIVAS
-                && System.currentTimeMillis() - tentativa.primeiroFalha < BLOQUEIO_MS) {
+        // Busca o funcionário (inclui inativos para verificar bloqueio)
+        Funcionario funcionario = funcionarioRepository.findByEmail(request.email())
+            .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));
+
+        // Verifica se a conta está bloqueada
+        if (funcionario.getBloqueadoAte() != null && funcionario.getBloqueadoAte().isAfter(Instant.now())) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
         }
 
@@ -92,15 +81,26 @@ public class AuthController {
                 new UsernamePasswordAuthenticationToken(request.email(), request.senha())
             );
         } catch (AuthenticationException ex) {
-            tentativas.merge(chave, new Tentativa(1, System.currentTimeMillis()),
-                (antigo, novo) -> new Tentativa(antigo.contador + 1, antigo.primeiroFalha));
+            // Incrementa tentativas de login
+            int novasTentativas = funcionario.getTentativasLogin() + 1;
+            funcionario.setTentativasLogin(novasTentativas);
+
+            if (novasTentativas >= MAX_TENTATIVAS) {
+                funcionario.setBloqueadoAte(Instant.now().plusMillis(BLOQUEIO_MS));
+            }
+            funcionarioRepository.save(funcionario);
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
-        tentativas.remove(chave);
+        // Login bem-sucedido: reseta tentativas e bloqueio
+        funcionario.setTentativasLogin(0);
+        funcionario.setBloqueadoAte(null);
+        funcionarioRepository.save(funcionario);
 
-        Funcionario funcionario = funcionarioRepository.findByEmailAndAtivoTrue(request.email())
-            .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));
+        // Verifica se está ativo
+        if (!Boolean.TRUE.equals(funcionario.getAtivo())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
 
         Instant expiracaoRefresh = Instant.now().plusMillis(refreshExpirationMs);
         String jti = tokenService.emitir(funcionario, expiracaoRefresh);

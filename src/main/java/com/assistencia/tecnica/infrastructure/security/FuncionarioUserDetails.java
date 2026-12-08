@@ -5,6 +5,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 
@@ -42,6 +43,9 @@ public class FuncionarioUserDetails implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
+        if (funcionario.getBloqueadoAte() != null) {
+            return funcionario.getBloqueadoAte().isBefore(Instant.now());
+        }
         return true;
     }
 

@@ -90,6 +90,8 @@ public class FuncionarioController {
         f.setSalario(request.salario());
         f.setSenhaHash(passwordEncoder.encode(request.senha()));
         f.setAtivo(true);
+        f.setTentativasLogin(0);
+        f.setBloqueadoAte(null);
         return FuncionarioMapper.toDto(repository.save(f));
     }
 

@@ -58,12 +58,18 @@ public class DataLoader {
             Funcionario joao = new Funcionario("Joao Silva", Cargo.TECNICO, "joao@email.com", encoder.encode("1234"));
             joao.setTelefone("11999999999");
             joao.setSalario(3200.0);
+            joao.setTentativasLogin(0);
+            joao.setBloqueadoAte(null);
             Funcionario maria = new Funcionario("Maria Souza", Cargo.GERENTE, "maria@email.com", encoder.encode("1234"));
             maria.setTelefone("11988888888");
             maria.setSalario(6500.0);
+            maria.setTentativasLogin(0);
+            maria.setBloqueadoAte(null);
             Funcionario admin = new Funcionario("Administrador", Cargo.GERENTE, "admin@email.com", encoder.encode("1234"));
             admin.setTelefone("11900000000");
             admin.setSalario(8000.0);
+            admin.setTentativasLogin(0);
+            admin.setBloqueadoAte(null);
             funcionarios.save(joao);
             funcionarios.save(maria);
             funcionarios.save(admin);
@@ -231,6 +237,8 @@ public class DataLoader {
     private Funcionario findOrCreateFuncionario(FuncionarioRepository repo, String email, String nome, Cargo cargo, String senha, PasswordEncoder encoder) {
         return repo.findByEmail(email).orElseGet(() -> {
             Funcionario f = new Funcionario(nome, cargo, email, encoder.encode(senha));
+            f.setTentativasLogin(0);
+            f.setBloqueadoAte(null);
             return repo.save(f);
         });
     }

@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.util.Objects;
 
 @Entity
@@ -40,6 +41,12 @@ public class Funcionario extends Auditable {
     @Column(nullable = false)
     private Boolean ativo = true;
 
+    @Column(name = "tentativas_login", nullable = false)
+    private Integer tentativasLogin = 0;
+
+    @Column(name = "bloqueado_ate")
+    private Instant bloqueadoAte;
+
     public Funcionario() {}
 
     public Funcionario(String nome, Cargo cargo, String email, String senhaHash) {
@@ -65,6 +72,10 @@ public class Funcionario extends Auditable {
     public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
     public Boolean getAtivo() { return ativo; }
     public void setAtivo(Boolean ativo) { this.ativo = ativo; }
+    public Integer getTentativasLogin() { return tentativasLogin; }
+    public void setTentativasLogin(Integer tentativasLogin) { this.tentativasLogin = tentativasLogin; }
+    public Instant getBloqueadoAte() { return bloqueadoAte; }
+    public void setBloqueadoAte(Instant bloqueadoAte) { this.bloqueadoAte = bloqueadoAte; }
 
     @Override
     public boolean equals(Object o) {
