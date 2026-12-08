@@ -61,6 +61,7 @@ site/dist/
 site/.angular/
 
 # Legacy (removido)
+legacy/
 backend/
 
 # Temporary

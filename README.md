@@ -49,9 +49,7 @@ docker compose up --build
 **Terminal 1 — Backend:**
 ```bash
 # Usa H2 em memória por padrão (zero config)
-./mvnw spring-boot:run
-# ou no Windows:
-mvnw.cmd spring-boot:run
+mvn spring-boot:run
 ```
 
 **Terminal 2 — Frontend:**
@@ -72,7 +70,7 @@ export DATABASE_URL=jdbc:postgresql://localhost:5432/assistencia_tecnica
 export DB_USERNAME=postgres
 export DB_PASSWORD=postgres
 export JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 
 ## Variáveis de ambiente
@@ -100,72 +98,31 @@ Principais variáveis:
 
 > ⚠️ **Segurança:** Em produção, `JWT_SECRET` **deve** ser definida via variável de ambiente. A aplicação falha na inicialização se ausente ou curta (< 32 bytes).
 
-## Endpoints da API
+## Credenciais de teste (apenas demonstração)
 
-Base path: `/api`
+> As credenciais abaixo são **seed de desenvolvimento** e não devem ser usadas em produção.
 
-| Recurso | Métodos | Descrição |
-|---|---|---|
-| `/auth/login` | POST | Login (retorna accessToken + refreshToken) |
-| `/auth/refresh` | POST | Renovar access token |
-| `/auth/logout` | POST | Revogar refresh token |
-| `/auth/me` | GET | Perfil do usuário autenticado |
-| `/funcionarios` | GET, POST, PUT, DELETE | CRUD funcionários |
-| `/clientes` | GET, POST, PUT, DELETE | CRUD clientes |
-| `/equipamentos` | GET, POST, PUT, DELETE | CRUD equipamentos |
-| `/ordens` | GET, POST, PATCH, DELETE | CRUD ordens de serviço |
-| `/ordens/{id}/status` | PATCH | Alterar status (máquina de estados) |
-| `/estoque` | GET, POST, PUT, DELETE | CRUD peças |
-| `/estoque/baixo-estoque` | GET | Itens abaixo do mínimo |
-| `/mensagens` | GET, POST, PATCH | Mensagens vinculadas a ordens |
-| `/chamados` | GET, POST, PUT, DELETE | CRUD chamados de suporte |
-| `/relatorios/resumo` | GET | Estatísticas agregadas |
-| `/relatorios/garantia-vencendo` | GET | Garantia vencendo/expirada |
-| `/relatorios/faturamento-por-periodo` | GET | Faturamento por dia no intervalo |
-| `/relatorios/tecnico-performance` | GET | Performance por técnico |
-| `/backup/exportar` | GET | Exportar backup JSON (apenas gerente) |
-| `/backup/importar` | POST | Importar backup (placeholder) |
-| `/health` | GET | Health check (Actuator) |
-
-### Paginação
-
-Endpoints de listagem aceitam:
-- `page` (base 0, default 0)
-- `size` / `limit` (default 20)
-- `sort` (ex: `criadoEm,desc`)
-
-Resposta padronizada:
-```json
-{
-  "data": [...],
-  "total": 100,
-  "page": 0,
-  "limit": 20,
-  "totalPages": 5
-}
-```
-
-### Autenticação
-
-Todas as rotas (exceto `/auth/login`, `/auth/refresh`, `/auth/logout`, `/health`, Swagger) exigem header:
-```
-Authorization: Bearer <access_token>
-```
-
-Roles: `GERENTE`, `TECNICO`, `ATENDENTE`
-
-| Cargo | Email (seed dev) | Senha |
+| Cargo | Email | Senha |
 |---|---|---|
 | Técnico | joao@email.com | 1234 |
 | Gerente | maria@email.com | 1234 |
 | Admin | admin@email.com | 1234 |
 
+## Roteiro de próximos passos
+
+- [ ] **Fase 2 — Modelo de dados:** Migration V7 para histórico de status da OS, trigger de baixa de estoque em `itens_ordem`, índices extras, seed idempotente; DER Mermaid no README
+- [ ] **Fase 3 — API:** Validações (CPF/CNPJ, email, telefone), erros padronizados, endpoints de relatório faltantes, contratos travados com Angular
+- [ ] **Fase 4 — Auth/Autorização:** Rate limit login, CORS por env, `.env.example` completo, JWT curto + refresh
+- [ ] **Fase 5 — Integração frontend:** Ajustar services/interceptors/guards para nova API
+- [ ] **Fase 6 — Features prioritárias:** Timeline de status, consulta pública por código, aceite de orçamento, PDF, anexos, e-mail via Mailpit
+- [ ] **Parte B — Redesign visual:** Tokens (teal #0F5C63, IBM Plex Sans/Mono), sidebar 232px, status colors, componentes acessíveis, telas (Painel, Kanban, Login, CRUDs, Detalhe OS)
+- [ ] **Testes & CI:** Unit/integration backend (Testcontainers), frontend (services, guards, e2e), GitHub Actions bloqueando merge
+
 ## Scripts disponíveis (raiz)
 
 | Script | Descrição |
 |---|---|
-| `mvnw.cmd spring-boot:run` | Inicia backend (Windows) |
-| `./mvnw spring-boot:run` | Inicia backend (Linux/Mac) |
+| `mvn spring-boot:run` | Inicia backend |
 | `cd site && npm start` | Inicia frontend (dev server) |
 | `cd site && npm run build` | Build de produção do Angular |
 | `docker compose up --build` | Sobe stack completa |
@@ -181,7 +138,7 @@ assistencia-tecnica/
 │   └── config/            # CORS, OpenAPI, Async, MethodSecurity
 ├── src/main/resources/
 │   ├── application.yml    # Configuração
-│   └── db/migration/      # Flyway migrations (V1..V5)
+│   └── db/migration/      # Flyway migrations (V1..V6)
 ├── site/                  # Frontend Angular
 │   ├── src/app/core/      # Services, guards, interceptors, pipes, types
 │   ├── src/app/components/# UI components reutilizáveis
@@ -192,7 +149,8 @@ assistencia-tecnica/
 ├── site/Dockerfile.frontend # Frontend image
 ├── pom.xml                # Maven build
 ├── .env.example           # Exemplo de variáveis de ambiente
-└── legacy/                # Arquivos legados (JSON Server, mocks)
+├── dev.sh                 # Script de dev (backend + frontend)
+└── docs/                  # Documentação adicional (schema.sql, seed.sql)
 ```
 
 ## Licença
