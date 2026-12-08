@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
+import java.util.List;
 
 public record OrdemCriarRequest(
     @NotNull(message = "Técnico ID é obrigatório")
@@ -44,10 +45,13 @@ public record OrdemCriarRequest(
 
     String observacoes,
 
-    String prioridade
+    String prioridade,
+
+    List<CreateItemOrdemRequest> itens
 ) {
     public OrdemCriarRequest {
         valorPecas = valorPecas == null ? BigDecimal.ZERO : valorPecas;
         valorMaoObra = valorMaoObra == null ? BigDecimal.ZERO : valorMaoObra;
+        itens = itens == null ? List.of() : itens;
     }
 }

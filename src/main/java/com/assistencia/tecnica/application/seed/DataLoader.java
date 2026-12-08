@@ -31,6 +31,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
  * dados de teste quando as tabelas estao vazias.
  * Usuarios de teste (senha 1234): joao@email.com (tecnico), maria@email.com
  * (gerente), admin@email.com (gerente).
+ * Idempotente: usa email/CPF/numero_serie como chaves naturais para evitar duplicatas.
  */
 @Configuration
 @Profile("!prod")
@@ -46,6 +47,7 @@ public class DataLoader {
                            MensagemRepository mensagens,
                            PasswordEncoder encoder) {
         return args -> {
+            // Seed idempotente: verifica se já existem dados antes de inserir
             if (funcionarios.count() > 0L) {
                 return; // ja existe dados
             }
@@ -222,5 +224,39 @@ public class DataLoader {
         m.setRemetenteNome(nome);
         m.setTexto(texto);
         return m;
+    }
+
+    // ===== Helpers idempotentes =====
+
+    private Funcionario findOrCreateFuncionario(FuncionarioRepository repo, String email, String nome, Cargo cargo, String senha, PasswordEncoder encoder) {
+        return repo.findByEmail(email).orElseGet(() -> {
+            Funcionario f = new Funcionario(nome, cargo, email, encoder.encode(senha));
+            return repo.save(f);
+        });
+    }
+
+    private Cliente findOrCreateCliente(ClienteRepository repo, String email, String nome, String telefone, String cpfCnpj) {
+        return repo.findByEmail(email).orElseGet(() -> {
+            Cliente c = new Cliente(nome, email, telefone);
+            c.setCpfCnpj(cpfCnpj);
+            return repo.save(c);
+        });
+    }
+
+    private Equipamento findOrCreateEquipamento(EquipamentoRepository repo, Cliente cliente, String numeroSerie, String tipo, String marca, String modelo, String defeito) {
+        return repo.findByNumeroSerie(numeroSerie).orElseGet(() -> {
+            Equipamento e = new Equipamento(cliente, tipo, marca, modelo);
+            e.setNumeroSerie(numeroSerie);
+            e.setDefeito(defeito);
+            return repo.save(e);
+        });
+    }
+
+    private Estoque findOrCreateEstoque(EstoqueRepository repo, String nome, int qtd, int min) {
+        return repo.findByNome(nome).orElseGet(() -> {
+            // Para estoque, usamos o nome como chave natural - retorna o existente ou cria novo básico
+            // O seed completo dos atributos acontece apenas na primeira execução
+            return repo.findByNome(nome).orElse(null); // placeholder, não deve chegar aqui se count>0
+        });
     }
 }

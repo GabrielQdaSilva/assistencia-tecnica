@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     Optional<Cliente> findByEmailAndAtivoTrue(String email);
+    Optional<Cliente> findByEmail(String email);
     boolean existsByEmailAndAtivoTrue(String email);
     List<Cliente> findByAtivoTrueOrderByNomeAsc();
 }

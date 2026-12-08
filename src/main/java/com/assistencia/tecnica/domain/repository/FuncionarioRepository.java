@@ -8,5 +8,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface FuncionarioRepository extends JpaRepository<Funcionario, Long> {
     Optional<Funcionario> findByEmailAndAtivoTrue(String email);
+    Optional<Funcionario> findByEmail(String email);
     boolean existsByEmailAndAtivoTrue(String email);
 }

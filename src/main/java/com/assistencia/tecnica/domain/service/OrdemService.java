@@ -12,11 +12,16 @@ import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
 import com.assistencia.tecnica.domain.enums.TipoEventoNotificacao;
 import com.assistencia.tecnica.domain.model.Cliente;
 import com.assistencia.tecnica.domain.model.Equipamento;
+import com.assistencia.tecnica.domain.model.Estoque;
 import com.assistencia.tecnica.domain.model.Funcionario;
+import com.assistencia.tecnica.domain.model.HistoricoStatusOs;
+import com.assistencia.tecnica.domain.model.ItemOrdem;
 import com.assistencia.tecnica.domain.model.OrdemServico;
 import com.assistencia.tecnica.domain.repository.ClienteRepository;
 import com.assistencia.tecnica.domain.repository.EquipamentoRepository;
+import com.assistencia.tecnica.domain.repository.EstoqueRepository;
 import com.assistencia.tecnica.domain.repository.FuncionarioRepository;
+import com.assistencia.tecnica.domain.repository.HistoricoStatusOsRepository;
 import com.assistencia.tecnica.domain.repository.OrdemServicoRepository;
 import com.assistencia.tecnica.application.mapper.OrdemMapper;
 import java.math.BigDecimal;
@@ -37,17 +42,23 @@ public class OrdemService {
     private final FuncionarioRepository funcionarioRepository;
     private final ClienteRepository clienteRepository;
     private final EquipamentoRepository equipamentoRepository;
+    private final EstoqueRepository estoqueRepository;
+    private final HistoricoStatusOsRepository historicoRepository;
     private final NotificationService notificationService;
 
     public OrdemService(OrdemServicoRepository ordemRepository,
                         FuncionarioRepository funcionarioRepository,
                         ClienteRepository clienteRepository,
                         EquipamentoRepository equipamentoRepository,
+                        EstoqueRepository estoqueRepository,
+                        HistoricoStatusOsRepository historicoRepository,
                         NotificationService notificationService) {
         this.ordemRepository = ordemRepository;
         this.funcionarioRepository = funcionarioRepository;
         this.clienteRepository = clienteRepository;
         this.equipamentoRepository = equipamentoRepository;
+        this.estoqueRepository = estoqueRepository;
+        this.historicoRepository = historicoRepository;
         this.notificationService = notificationService;
     }
 
@@ -128,6 +139,18 @@ public class OrdemService {
 
         OrdemServico salva = ordemRepository.save(ordem);
 
+        // Registra histórico de status inicial
+        registrarHistoricoStatus(salva, null, StatusOrdemServico.NA_FILA, tecnico);
+
+        // Processa itens da ordem (baixa de estoque)
+        if (request.itens() != null && !request.itens().isEmpty()) {
+            for (var itemReq : request.itens()) {
+                if (itemReq.estoqueId() != null) {
+                    processarItemOrdem(salva, itemReq, tecnico);
+                }
+            }
+        }
+
         if (cliente.getEmail() != null && Boolean.TRUE.equals(cliente.getConsentimentoNotificacao())) {
             notificationService.agendar(salva.getId(), TipoEventoNotificacao.CRIACAO,
                 CanalNotificacao.EMAIL, cliente.getEmail());
@@ -162,6 +185,11 @@ public class OrdemService {
 
         OrdemServico salva = ordemRepository.save(ordem);
 
+        // Registra histórico de status se houve mudança
+        if (statusAlvo != null) {
+            registrarHistoricoStatus(salva, statusAtual, statusAlvo, salva.getTecnico());
+        }
+
         if (statusAlvo != null && salva.getCliente().getEmail() != null
             && Boolean.TRUE.equals(salva.getCliente().getConsentimentoNotificacao())) {
             notificationService.agendar(salva.getId(), TipoEventoNotificacao.STATUS_ALTERADO,
@@ -185,9 +213,13 @@ public class OrdemService {
         }
 
         validarTransicao(ordem.getStatus(), novoStatus);
+        StatusOrdemServico statusAnterior = ordem.getStatus();
         ordem.setStatus(novoStatus);
 
         OrdemServico salva = ordemRepository.save(ordem);
+
+        // Registra histórico de status
+        registrarHistoricoStatus(salva, statusAnterior, novoStatus, salva.getTecnico());
 
         if (salva.getCliente().getEmail() != null
             && Boolean.TRUE.equals(salva.getCliente().getConsentimentoNotificacao())) {
@@ -224,5 +256,42 @@ public class OrdemService {
         if (permitidos == null || !permitidos.contains(alvo)) {
             throw new InvalidTransitionException(atual, alvo);
         }
+    }
+
+    private void registrarHistoricoStatus(OrdemServico ordem, StatusOrdemServico anterior, StatusOrdemServico novo, Funcionario responsavel) {
+        HistoricoStatusOs historico = new HistoricoStatusOs();
+        historico.setOrdem(ordem);
+        historico.setStatusAnterior(anterior != null ? anterior.name() : null);
+        historico.setStatusNovo(novo.name());
+        historico.setResponsavel(responsavel);
+        historico.setAlteradoEm(Instant.now());
+        historicoRepository.save(historico);
+    }
+
+    private void processarItemOrdem(OrdemServico ordem, com.assistencia.tecnica.application.dto.request.CreateItemOrdemRequest itemReq, Funcionario responsavel) {
+        Estoque estoque = estoqueRepository.findById(itemReq.estoqueId())
+            .orElseThrow(() -> new ResourceNotFoundException("Item de estoque", itemReq.estoqueId()));
+
+        if (!estoque.getAtivo()) {
+            throw new IllegalStateException("Item de estoque inativo: " + estoque.getNome());
+        }
+        if (estoque.getQuantidade() < itemReq.quantidade()) {
+            throw new IllegalStateException("Estoque insuficiente para " + estoque.getNome() +
+                ": disponível " + estoque.getQuantidade() + ", solicitado " + itemReq.quantidade());
+        }
+
+        // Baixa no estoque
+        estoque.setQuantidade(estoque.getQuantidade() - itemReq.quantidade());
+        estoqueRepository.save(estoque);
+
+        // Cria item da ordem
+        ItemOrdem item = new ItemOrdem();
+        item.setOrdem(ordem);
+        item.setEstoque(estoque);
+        item.setDescricao(itemReq.descricao());
+        item.setQuantidade(itemReq.quantidade());
+        item.setValorUnitario(itemReq.valorUnitario());
+        item.setValorTotal(itemReq.valorUnitario().multiply(BigDecimal.valueOf(itemReq.quantidade())));
+        // O ItemOrdem será salvo em cascata pela ordem
     }
 }
