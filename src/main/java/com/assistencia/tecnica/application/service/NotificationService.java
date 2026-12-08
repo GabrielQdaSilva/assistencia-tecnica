@@ -38,7 +38,18 @@ public class NotificationService {
     @Transactional
     public void agendar(Long ordemId, TipoEventoNotificacao tipoEvento,
                         CanalNotificacao canal, String destinatario) {
-        String chave = "%d:%s:%s".formatted(ordemId, tipoEvento.name(), canal.name());
+        agendar(ordemId, tipoEvento, canal, destinatario, null);
+    }
+
+    @Transactional
+    public void agendar(Long ordemId, TipoEventoNotificacao tipoEvento,
+                        CanalNotificacao canal, String destinatario, String statusNovo) {
+        String chave;
+        if (tipoEvento == TipoEventoNotificacao.STATUS_ALTERADO && statusNovo != null) {
+            chave = "%d:%s:%s:%s".formatted(ordemId, tipoEvento.name(), canal.name(), statusNovo);
+        } else {
+            chave = "%d:%s:%s:%d".formatted(ordemId, tipoEvento.name(), canal.name(), System.currentTimeMillis());
+        }
 
         if (outboxRepository.existsByChaveIdempotencia(chave)) {
             return;

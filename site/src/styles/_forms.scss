@@ -1,0 +1,129 @@
+/* ==========================================================================
+   _forms.scss - Estilos de formulários padronizados
+   ========================================================================== */
+
+// Form group
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field-label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.field-required {
+  color: var(--color-error);
+}
+
+// Input padrão
+.input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  box-sizing: border-box;
+  outline: none;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--input-border-focus);
+    box-shadow: var(--focus-ring);
+    background-color: var(--input-bg-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &::placeholder {
+    color: var(--color-text-tertiary);
+  }
+}
+
+// Estados de input
+.input-error {
+  border-color: var(--color-error);
+
+  &:focus {
+    box-shadow: 0 0 0 3px var(--color-error-bg);
+  }
+}
+
+.input-success {
+  border-color: var(--color-success);
+
+  &:focus {
+    box-shadow: 0 0 0 3px var(--color-success-bg);
+  }
+}
+
+// Textarea
+.textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+// Select
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2374839b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right calc(var(--space-4) + 2px) center;
+  padding-right: var(--space-10);
+  cursor: pointer;
+}
+
+// Erro de campo
+.field-error {
+  font-size: var(--font-size-xs);
+  color: var(--color-error);
+  margin-top: var(--space-1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  &::before {
+    content: '⚠';
+    font-size: var(--font-size-base);
+  }
+}
+
+// Grid de formulários
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.form-grid-sm {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.form-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  flex-wrap: wrap;
+}

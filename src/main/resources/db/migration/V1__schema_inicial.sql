@@ -10,9 +10,9 @@ CREATE TABLE funcionarios (
     salario NUMERIC(10,2),
     senha_hash VARCHAR(255) NOT NULL,
     ativo BOOLEAN NOT NULL DEFAULT true,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deletado_em TIMESTAMPTZ
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 -- ============================================
@@ -32,9 +32,9 @@ CREATE TABLE clientes (
     observacoes TEXT,
     ativo BOOLEAN NOT NULL DEFAULT true,
     consentimento_notificacao BOOLEAN NOT NULL DEFAULT true,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deletado_em TIMESTAMPTZ
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 -- ============================================
@@ -50,9 +50,9 @@ CREATE TABLE equipamentos (
     defeito TEXT,
     observacoes TEXT,
     ativo BOOLEAN NOT NULL DEFAULT true,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deletado_em TIMESTAMPTZ
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 -- ============================================
@@ -72,14 +72,14 @@ CREATE TABLE ordens (
     valor_mao_obra NUMERIC(10,2) NOT NULL DEFAULT 0,
     valor_total NUMERIC(10,2) NOT NULL DEFAULT 0,
     status VARCHAR(50) NOT NULL DEFAULT 'NA_FILA',
-    garantia_inicio TIMESTAMPTZ,
-    garantia_fim TIMESTAMPTZ,
+    garantia_inicio TIMESTAMP WITH TIME ZONE,
+    garantia_fim TIMESTAMP WITH TIME ZONE,
     observacoes TEXT,
     ativo BOOLEAN NOT NULL DEFAULT true,
     versao INTEGER NOT NULL DEFAULT 0,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deletado_em TIMESTAMPTZ
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 -- ============================================
@@ -97,9 +97,9 @@ CREATE TABLE estoque (
     fornecedor VARCHAR(255),
     localizacao VARCHAR(100),
     ativo BOOLEAN NOT NULL DEFAULT true,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deletado_em TIMESTAMPTZ
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 -- ============================================
@@ -113,7 +113,7 @@ CREATE TABLE itens_ordem (
     quantidade INTEGER NOT NULL DEFAULT 1,
     valor_unitario NUMERIC(10,2) NOT NULL,
     valor_total NUMERIC(10,2) NOT NULL,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 
 -- ============================================
@@ -126,7 +126,7 @@ CREATE TABLE mensagens (
     remetente_nome VARCHAR(255) NOT NULL,
     texto TEXT NOT NULL,
     lida BOOLEAN NOT NULL DEFAULT false,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
 );
 
 -- ============================================
@@ -140,10 +140,10 @@ CREATE TABLE chamados (
     descricao TEXT NOT NULL,
     status VARCHAR(50) NOT NULL DEFAULT 'ABERTO',
     observacoes TEXT,
-    data TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deletado_em TIMESTAMPTZ
+    data TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 -- ============================================

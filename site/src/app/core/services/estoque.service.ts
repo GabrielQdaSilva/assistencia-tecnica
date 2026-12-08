@@ -12,7 +12,7 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class EstoqueService {
-  private readonly baseUrl = `${environment.apiUrl}/api/estoque`;
+  private readonly baseUrl = `${environment.apiUrl}/estoque`;
 
   constructor(private http: HttpClient) {}
 

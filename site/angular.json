@@ -56,7 +56,8 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/app/styles/design-tokens.css",
+              "src/styles.scss"
             ],
             "scripts": []
           },

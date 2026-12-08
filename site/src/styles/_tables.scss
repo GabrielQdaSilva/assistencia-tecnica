@@ -1,0 +1,103 @@
+/* ==========================================================================
+   _tables.scss - Estilos de tabelas padronizados
+   ========================================================================== */
+
+// Container da tabela
+.table-container {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--card-border);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  font-size: var(--font-size-sm);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.table th {
+  background-color: var(--color-gray-100);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.table tbody tr {
+  transition: background-color var(--transition-fast);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover td {
+  background-color: var(--color-surface-hover);
+}
+
+/* ===== Estados da tabela ================================================== */
+
+.table-empty {
+  text-align: center;
+  padding: var(--space-12);
+  color: var(--color-text-secondary);
+}
+
+.table-loading {
+  text-align: center;
+  padding: var(--space-8);
+  color: var(--color-text-tertiary);
+}
+
+/* ===== Ações da tabela ==================================================== */
+
+.table-actions {
+  white-space: nowrap;
+}
+
+.table-actions .btn-sm + .btn-sm {
+  margin-left: var(--space-1);
+}
+
+.btn-sm {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: transparent;
+  color: var(--color-text-primary);
+
+  &:hover {
+    background-color: var(--color-gray-100);
+  }
+}
+
+.btn-sm.delete {
+  background-color: var(--color-error);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--color-error-hover);
+  }
+}
+
+.btn-sm.edit {
+  background-color: var(--color-primary);
+  color: var(--color-white);
+
+  &:hover {
+    background-color: var(--color-primary-hover);
+  }
+}

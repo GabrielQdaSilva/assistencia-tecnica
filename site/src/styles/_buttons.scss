@@ -1,0 +1,129 @@
+/* ==========================================================================
+   _buttons.scss - Estilos de botões padronizados
+   ========================================================================== */
+
+// Botão base
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: inherit;
+  font-weight: var(--font-weight-semibold);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  line-height: 1;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Botões primários
+.btn-primary {
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-base);
+  color: var(--color-white);
+  background-color: var(--color-primary);
+  border: none;
+  box-shadow: 0 2px 8px var(--color-primary-glow);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 4px 16px var(--color-primary-glow);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:disabled {
+    transform: none;
+    box-shadow: 0 2px 8px var(--color-primary-glow);
+  }
+}
+
+.btn-sm {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+.btn-lg {
+  padding: var(--space-4) var(--space-7);
+  font-size: var(--font-size-lg);
+}
+
+// Botões secundários
+.btn-secondary {
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--font-size-base);
+  color: var(--color-text-primary);
+  background-color: var(--color-secondary-bg);
+  border: 1px solid var(--color-gray-300);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-gray-200);
+  }
+}
+
+// Botões de ícone
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    color: var(--color-primary);
+    background-color: var(--color-surface-hover);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  i { font-size: inherit; }
+}
+
+// Botão deletar
+.btn-delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  background-color: var(--color-error);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-error-hover);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}

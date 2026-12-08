@@ -20,5 +20,7 @@ public record FuncionarioAtualizarRequest(
 
     String senhaAtual,
 
-    String novaSenha
+    String novaSenha,
+
+    Boolean ativo
 ) {}

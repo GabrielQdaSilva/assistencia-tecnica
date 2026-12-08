@@ -23,7 +23,7 @@ export const clienteGuard = () => {
 export const funcionarioGuard = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  if (auth.isLoggedIn() && auth.isFuncionarioOuGerente()) return true;
+  if (auth.isLoggedIn() && auth.isFuncionarioOuGerenteOuAtendente()) return true;
   if (auth.isLoggedIn()) return router.parseUrl('/minha-conta');
   return router.parseUrl('/cadastro');
 };
@@ -34,6 +34,15 @@ export const gerenteGuard = () => {
   const router = inject(Router);
   if (auth.isLoggedIn() && auth.isGerente()) return true;
   if (auth.isLoggedIn() && auth.isFuncionario()) return router.parseUrl('/area-tecnico');
+  if (auth.isLoggedIn()) return router.parseUrl('/minha-conta');
+  return router.parseUrl('/cadastro');
+};
+
+/** Permite acesso a funcionários, gerentes e atendentes */
+export const funcionarioOuAtendenteGuard = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.isLoggedIn() && auth.isFuncionarioOuGerenteOuAtendente()) return true;
   if (auth.isLoggedIn()) return router.parseUrl('/minha-conta');
   return router.parseUrl('/cadastro');
 };

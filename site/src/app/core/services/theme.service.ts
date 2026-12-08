@@ -36,6 +36,10 @@ export class ThemeService {
     return this.temaSubject.value;
   }
 
+  isEscuro(): boolean {
+    return this.temaSubject.value === 'escuro';
+  }
+
   alternarTema(): Tema {
     const novo: Tema = this.temaSubject.value === 'escuro' ? 'claro' : 'escuro';
     this.temaSubject.next(novo);

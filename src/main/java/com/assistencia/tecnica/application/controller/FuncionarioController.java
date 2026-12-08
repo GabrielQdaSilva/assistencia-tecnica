@@ -3,6 +3,8 @@ package com.assistencia.tecnica.application.controller;
 import com.assistencia.tecnica.application.dto.request.FuncionarioAtualizarRequest;
 import com.assistencia.tecnica.application.dto.request.FuncionarioCriarRequest;
 import com.assistencia.tecnica.application.dto.response.FuncionarioDTO;
+import com.assistencia.tecnica.application.dto.response.PaginatedResponse;
+import com.assistencia.tecnica.application.exception.ResourceNotFoundException;
 import com.assistencia.tecnica.domain.enums.Cargo;
 import com.assistencia.tecnica.domain.model.Funcionario;
 import com.assistencia.tecnica.domain.repository.FuncionarioRepository;
@@ -16,13 +18,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/funcionarios")
@@ -45,10 +49,15 @@ public class FuncionarioController {
     @GetMapping
     @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar funcionários")
-    public List<FuncionarioDTO> listar() {
-        return repository.findAll().stream()
-            .map(FuncionarioMapper::toDto)
-            .toList();
+    public ResponseEntity<PaginatedResponse<FuncionarioDTO>> listar(Pageable pageable) {
+        var page = repository.findAll(pageable).map(FuncionarioMapper::toDto);
+        return ResponseEntity.ok(new PaginatedResponse<>(
+            page.getContent(),
+            page.getTotalElements(),
+            page.getNumber(),
+            page.getSize(),
+            page.getTotalPages()
+        ));
     }
 
     @GetMapping("/{id}")
@@ -60,7 +69,7 @@ public class FuncionarioController {
     })
     public FuncionarioDTO buscarPorId(@PathVariable Long id) {
         Funcionario f = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Funcionário", id));
         return FuncionarioMapper.toDto(f);
     }
 
@@ -95,7 +104,7 @@ public class FuncionarioController {
     public FuncionarioDTO atualizar(@PathVariable Long id,
                                      @Valid @RequestBody FuncionarioAtualizarRequest request) {
         Funcionario f = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Funcionário", id));
 
         boolean precisaInvalidarTokens = false;
 
@@ -119,6 +128,10 @@ public class FuncionarioController {
             precisaInvalidarTokens = true;
         }
 
+        if (request.ativo() != null) {
+            f.setAtivo(request.ativo());
+        }
+
         repository.save(f);
 
         // Revoga refresh tokens para forçar novo login
@@ -134,7 +147,7 @@ public class FuncionarioController {
     @Operation(summary = "Excluir funcionário (soft delete)", description = "Apenas gerentes")
     public void excluir(@PathVariable Long id) {
         Funcionario f = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+            .orElseThrow(() -> new ResourceNotFoundException("Funcionário", id));
         f.setAtivo(false);
         f.setDeletadoEm(Instant.now());
         repository.save(f);

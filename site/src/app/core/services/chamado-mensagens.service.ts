@@ -6,7 +6,7 @@ import { ChamadoMensagem, CreateMensagemRequest, PaginatedResponse, ListQueryPar
 
 @Injectable({ providedIn: 'root' })
 export class ChamadoMensagensService {
-  private readonly baseUrl = `${environment.apiUrl}/api/mensagens`;
+  private readonly baseUrl = `${environment.apiUrl}/mensagens`;
 
   constructor(private http: HttpClient) {}
 

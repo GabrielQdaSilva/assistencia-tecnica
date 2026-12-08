@@ -1,0 +1,100 @@
+/* ==========================================================================
+   _cards.scss - Estilos de cards padronizados
+   ========================================================================== */
+
+// Card base
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  transition: all var(--transition-base);
+  box-shadow: var(--card-shadow);
+}
+
+.card:hover {
+  border-color: var(--color-primary-light);
+  transform: translateY(-2px);
+  box-shadow: var(--card-hover-shadow);
+}
+
+.card-elevado {
+  padding: var(--space-6);
+  box-shadow: var(--card-shadow);
+}
+
+.card-elevado:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-hover-shadow);
+}
+
+// Card com destaque
+.card-destaque {
+  border-left: 4px solid var(--color-primary);
+}
+
+.card-destaque.success {
+  border-left-color: var(--color-success);
+}
+
+.card-destaque.warning {
+  border-left-color: var(--color-warning-text);
+}
+
+.card-destaque.error {
+  border-left-color: var(--color-error);
+}
+
+/* ===== Header de página =================================================== */
+
+.page-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-6);
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.page-header h2 {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  margin: 0;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+/* ===== Cards de formulário ================================================= */
+
+.form-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  transition: border-color var(--transition-base);
+}
+
+.form-card h3 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-primary);
+}
+
+/* ===== Cards de consultas =================================================== */
+
+.consult-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+}

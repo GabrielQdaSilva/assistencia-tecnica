@@ -33,37 +33,38 @@ INSERT INTO estoque (nome, descricao, quantidade, estoque_minimo, valor_custo, v
     ('Memoria 8GB DDR4',    '2666MHz SODIMM',          9,  2, 110.00, 210.00, 'Eletronicos', 'Fornecedor D', 'Prateleira A2');
 
 -- ===== Ordens de serviço (datas distribuídas) =====
+-- H2 usa DATEADD('UNIDADE', valor, timestamp) em vez de INTERVAL
 INSERT INTO ordens (tecnico_id, cliente_id, equipamento_id, aparelho, tipo_aparelho, defeito,
                     diagnostico, solucao, valor_pecas, valor_mao_obra, valor_total, status, prioridade,
                     garantia_inicio, garantia_fim, criado_em, atualizado_em) VALUES
     (1, 1, 1, 'Notebook Dell Inspiron 15',    'Notebook',   'Nao liga',
         'Fonte queimada',             'Troca de fonte',               150.00,  80.00, 230.00, 'PRONTO',             'ALTA',
-        CURRENT_TIMESTAMP - INTERVAL '4 days',  CURRENT_TIMESTAMP + INTERVAL '86 days', CURRENT_TIMESTAMP - INTERVAL '4 days', CURRENT_TIMESTAMP - INTERVAL '4 days'),
+        DATEADD('DAY', -4,  CURRENT_TIMESTAMP),  DATEADD('DAY',  86, CURRENT_TIMESTAMP), DATEADD('DAY', -4,  CURRENT_TIMESTAMP), DATEADD('DAY', -4,  CURRENT_TIMESTAMP)),
     (1, 2, 2, 'Samsung Galaxy S21',           'Smartphone', 'Tela trincada',
         'Vidro quebrado',             'Troca de tela',                200.00,  60.00, 260.00, 'EM_ANALISE',         'URGENTE',
-        CURRENT_TIMESTAMP - INTERVAL '1 day',   CURRENT_TIMESTAMP + INTERVAL '179 days', CURRENT_TIMESTAMP - INTERVAL '1 day', CURRENT_TIMESTAMP - INTERVAL '1 day'),
+        DATEADD('DAY', -1,  CURRENT_TIMESTAMP),  DATEADD('DAY', 179, CURRENT_TIMESTAMP), DATEADD('DAY', -1,  CURRENT_TIMESTAMP), DATEADD('DAY', -1,  CURRENT_TIMESTAMP)),
     (1, 3, 3, 'Epson L3150',                  'Impressora', 'Travando no meio da impressao',
         'Cabecote entupido',          'Limpeza e troca do cabecote',   95.00,  70.00, 165.00, 'ORCAMENTO_APROVADO', 'NORMAL',
-        CURRENT_TIMESTAMP - INTERVAL '2 days',  CURRENT_TIMESTAMP + INTERVAL '88 days', CURRENT_TIMESTAMP - INTERVAL '2 days', CURRENT_TIMESTAMP - INTERVAL '2 days'),
+        DATEADD('DAY', -2,  CURRENT_TIMESTAMP),  DATEADD('DAY',  88, CURRENT_TIMESTAMP), DATEADD('DAY', -2,  CURRENT_TIMESTAMP), DATEADD('DAY', -2,  CURRENT_TIMESTAMP)),
     (2, 1, 4, 'Lenovo ThinkCentre M720',      'Desktop',    'Lento e superaquecendo',
         'Pasta termica ressecada',    'Limpeza e troca de pasta termica', 30.00, 90.00, 120.00, 'NA_FILA',       'BAIXA',
-        CURRENT_TIMESTAMP,                      CURRENT_TIMESTAMP + INTERVAL '90 days', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+        CURRENT_TIMESTAMP,                      DATEADD('DAY',  90, CURRENT_TIMESTAMP), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
     (1, 3, 3, 'Epson L3150 (manutencao)',     'Impressora', 'Rolos gastos',
         'Rolos de arraste gastos',    'Troca do kit de rolos',        60.00,  50.00, 110.00, 'EM_REPARO',          'NORMAL',
-        CURRENT_TIMESTAMP - INTERVAL '8 days',  CURRENT_TIMESTAMP + INTERVAL '82 days', CURRENT_TIMESTAMP - INTERVAL '8 days', CURRENT_TIMESTAMP - INTERVAL '8 days'),
+        DATEADD('DAY', -8,  CURRENT_TIMESTAMP),  DATEADD('DAY',  82, CURRENT_TIMESTAMP), DATEADD('DAY', -8,  CURRENT_TIMESTAMP), DATEADD('DAY', -8,  CURRENT_TIMESTAMP)),
     (1, 1, 1, 'Notebook Dell Inspiron 15',    'Notebook',   'Tecla espaco com defeito',
         'Teclado com trilha rompida', 'Troca do teclado',              90.00,  70.00, 160.00, 'ENTREGUE',           'NORMAL',
-        CURRENT_TIMESTAMP - INTERVAL '20 days', CURRENT_TIMESTAMP + INTERVAL '70 days', CURRENT_TIMESTAMP - INTERVAL '20 days', CURRENT_TIMESTAMP - INTERVAL '20 days'),
+        DATEADD('DAY', -20, CURRENT_TIMESTAMP),  DATEADD('DAY',  70, CURRENT_TIMESTAMP), DATEADD('DAY', -20, CURRENT_TIMESTAMP), DATEADD('DAY', -20, CURRENT_TIMESTAMP)),
     (2, 2, 2, 'Samsung Galaxy S21',           'Smartphone', 'Bateria inflada',
         'Bateria em fim de vida',     'Troca de bateria',              80.00,  60.00, 140.00, 'ENTREGUE',           'NORMAL',
-        CURRENT_TIMESTAMP - INTERVAL '38 days', CURRENT_TIMESTAMP + INTERVAL '52 days', CURRENT_TIMESTAMP - INTERVAL '38 days', CURRENT_TIMESTAMP - INTERVAL '38 days'),
+        DATEADD('DAY', -38, CURRENT_TIMESTAMP),  DATEADD('DAY',  52, CURRENT_TIMESTAMP), DATEADD('DAY', -38, CURRENT_TIMESTAMP), DATEADD('DAY', -38, CURRENT_TIMESTAMP)),
     (1, 3, 4, 'Lenovo ThinkCentre M720',      'Desktop',    'Nao da video',
         'Memoria com defeito',        'Troca de memoria',             110.00,  60.00, 170.00, 'ENTREGUE',           'ALTA',
-        CURRENT_TIMESTAMP - INTERVAL '65 days', CURRENT_TIMESTAMP + INTERVAL '25 days', CURRENT_TIMESTAMP - INTERVAL '65 days', CURRENT_TIMESTAMP - INTERVAL '65 days');
+        DATEADD('DAY', -65, CURRENT_TIMESTAMP),  DATEADD('DAY',  25, CURRENT_TIMESTAMP), DATEADD('DAY', -65, CURRENT_TIMESTAMP), DATEADD('DAY', -65, CURRENT_TIMESTAMP));
 
 -- ===== Chamados =====
 INSERT INTO chamados (cliente_id, equipamento_id, ordem_id, descricao, status, data) VALUES
-    (1, 1, 1, 'Qual a previsao do notebook?',      'EM_ANDAMENTO', CURRENT_TIMESTAMP - INTERVAL '1 day'),
+    (1, 1, 1, 'Qual a previsao do notebook?',      'EM_ANDAMENTO', DATEADD('DAY', -1, CURRENT_TIMESTAMP)),
     (2, 2, NULL, 'A bateria veio com garantia?',   'ABERTO',       CURRENT_TIMESTAMP);
 
 -- ===== Mensagens do chat da OS 1 =====

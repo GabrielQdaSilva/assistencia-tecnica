@@ -10,8 +10,6 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./docs/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./docs/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-assistencia_tecnica}"]
       interval: 10s
@@ -40,7 +38,7 @@ services:
       - DB_USERNAME=postgres
       - DB_PASSWORD=postgres
       - DB_MAX_POOL_SIZE=5
-      - JWT_SECRET=minha-chave-secreta-com-pelo-menos-32-caracteres
+      - JWT_SECRET=c2VjcmV0LWtleS1mb3ItZGV2LW9ubHktMzItY2hhcmFjdGVycy1iYXNlNjR1cmw=
       - CORS_ALLOWED_ORIGINS=http://localhost:4200
       - MAIL_HOST=mailpit
       - MAIL_PORT=1025

@@ -1,8 +1,8 @@
 package com.assistencia.tecnica.application.dto.request;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public record OrdemAtualizarRequest(
@@ -19,6 +19,6 @@ public record OrdemAtualizarRequest(
     String status,
     String prioridade,
     @NotNull(message = "Versão é obrigatória para controle de concorrência")
-    @Positive(message = "Versão deve ser positiva")
+    @Min(value = 0, message = "Versão deve ser zero ou positiva")
     Long versao
 ) {}

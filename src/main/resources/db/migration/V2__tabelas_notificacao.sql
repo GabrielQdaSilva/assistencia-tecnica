@@ -14,8 +14,9 @@ CREATE TABLE notification_outbox (
     max_tentativas INTEGER NOT NULL DEFAULT 5,
     ultimo_erro TEXT,
     chave_idempotencia VARCHAR(255) NOT NULL UNIQUE,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    atualizado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 CREATE INDEX idx_outbox_status_tentativa ON notification_outbox(status, tentativa);
@@ -35,8 +36,10 @@ CREATE TABLE notification_history (
     status VARCHAR(20) NOT NULL,
     tentativas INTEGER NOT NULL DEFAULT 0,
     ultimo_erro TEXT,
-    enviado_em TIMESTAMPTZ,
-    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    enviado_em TIMESTAMP WITH TIME ZONE,
+    criado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    atualizado_em TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    deletado_em TIMESTAMP WITH TIME ZONE
 );
 
 CREATE INDEX idx_history_ordem_id ON notification_history(ordem_id);

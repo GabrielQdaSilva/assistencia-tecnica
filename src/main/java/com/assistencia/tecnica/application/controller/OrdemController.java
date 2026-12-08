@@ -51,18 +51,15 @@ public class OrdemController {
             @Parameter(description = "Busca por aparelho ou defeito") @RequestParam(required = false) String search,
             @PageableDefault(page = 0, size = 20) Pageable pageable) {
 
-        List<OrdemDTO> lista;
-        if (status != null) {
-            lista = ordemService.listarPorStatus(StatusOrdemServico.fromString(status));
-        } else if (tecnicoId != null) {
-            lista = ordemService.listarPorTecnico(tecnicoId);
-        } else if (clienteId != null) {
-            lista = ordemService.listarPorCliente(clienteId);
-        } else {
-            lista = ordemService.listarComFiltros(null, null, null, search);
-        }
+        var page = ordemService.listarComFiltrosPaginado(status, tecnicoId, clienteId, search, pageable);
 
-        var response = new PaginatedResponse<>(lista, lista.size(), 0, lista.size(), 1);
+        var response = new PaginatedResponse<>(
+            page.getContent(),
+            page.getTotalElements(),
+            page.getNumber(),
+            page.getSize(),
+            page.getTotalPages()
+        );
         return ResponseEntity.ok(response);
     }
 

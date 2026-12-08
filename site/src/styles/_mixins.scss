@@ -1,0 +1,120 @@
+/* ==========================================================================
+   _mixins.scss - mixins e utilitários SCSS
+   ========================================================================== */
+
+// Flex center
+@mixin flex-center($direction: row) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: $direction;
+}
+
+// Card padrão
+@mixin card($padding: var(--space-6)) {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg);
+  padding: $padding;
+  box-shadow: var(--card-shadow);
+  transition: all var(--transition-base);
+}
+
+// Card hover effect
+@mixin card-hover($border-color: var(--color-primary-light)) {
+  border-color: $border-color;
+  box-shadow: var(--card-hover-shadow);
+  transform: translateY(-2px);
+}
+
+// Botão base
+@mixin button-base($bg, $text: var(--color-white)) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-family: inherit;
+  background-color: $bg;
+  color: $text;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+// Input padrão
+@mixin input-base {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-base);
+  font-family: inherit;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-md);
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+  outline: none;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-gray-400);
+  }
+
+  &:focus {
+    border-color: var(--input-border-focus);
+    box-shadow: var(--focus-ring);
+    background-color: var(--input-bg-hover);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &::placeholder {
+    color: var(--color-text-tertiary);
+  }
+}
+
+// Badge padrão
+@mixin badge($bg, $text) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  background-color: $bg;
+  color: $text;
+}
+
+// Toast padrão
+@mixin toast-base($bg, $text: var(--color-white)) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 400px;
+  background-color: $bg;
+  color: $text;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}

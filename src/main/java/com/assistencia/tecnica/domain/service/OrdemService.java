@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,13 +78,31 @@ public class OrdemService {
 
     @Transactional(readOnly = true)
     public List<OrdemDTO> listarComFiltros(String status, Long tecnicoId, Long clienteId, String search) {
-        return ordemRepository.findWithFilters(status, tecnicoId, clienteId, search)
+        StatusOrdemServico statusEnum = null;
+        if (status != null && !status.isBlank()) {
+            statusEnum = StatusOrdemServico.fromString(status);
+        }
+        return ordemRepository.findWithFilters(statusEnum, tecnicoId, clienteId, search)
             .stream().map(OrdemMapper::toDto).toList();
     }
 
     @Transactional(readOnly = true)
     public long contarComFiltros(String status, Long tecnicoId, Long clienteId, String search) {
-        return ordemRepository.countWithFilters(status, tecnicoId, clienteId, search);
+        StatusOrdemServico statusEnum = null;
+        if (status != null && !status.isBlank()) {
+            statusEnum = StatusOrdemServico.fromString(status);
+        }
+        return ordemRepository.countWithFilters(statusEnum, tecnicoId, clienteId, search);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrdemDTO> listarComFiltrosPaginado(String status, Long tecnicoId, Long clienteId, String search, Pageable pageable) {
+        StatusOrdemServico statusEnum = null;
+        if (status != null && !status.isBlank()) {
+            statusEnum = StatusOrdemServico.fromString(status);
+        }
+        return ordemRepository.findWithFiltersPaginado(statusEnum, tecnicoId, clienteId, search, pageable)
+            .map(OrdemMapper::toDto);
     }
 
     @Transactional
@@ -145,7 +165,7 @@ public class OrdemService {
         if (statusAlvo != null && salva.getCliente().getEmail() != null
             && Boolean.TRUE.equals(salva.getCliente().getConsentimentoNotificacao())) {
             notificationService.agendar(salva.getId(), TipoEventoNotificacao.STATUS_ALTERADO,
-                CanalNotificacao.EMAIL, salva.getCliente().getEmail());
+                CanalNotificacao.EMAIL, salva.getCliente().getEmail(), statusAlvo.name());
         }
 
         return OrdemMapper.toDto(salva);
@@ -172,7 +192,7 @@ public class OrdemService {
         if (salva.getCliente().getEmail() != null
             && Boolean.TRUE.equals(salva.getCliente().getConsentimentoNotificacao())) {
             notificationService.agendar(salva.getId(), TipoEventoNotificacao.STATUS_ALTERADO,
-                CanalNotificacao.EMAIL, salva.getCliente().getEmail());
+                CanalNotificacao.EMAIL, salva.getCliente().getEmail(), novoStatus.name());
         }
 
         return OrdemMapper.toDto(salva);

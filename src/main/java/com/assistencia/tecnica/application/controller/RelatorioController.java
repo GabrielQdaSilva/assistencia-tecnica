@@ -5,15 +5,19 @@ import com.assistencia.tecnica.domain.repository.ClienteRepository;
 import com.assistencia.tecnica.domain.repository.EquipamentoRepository;
 import com.assistencia.tecnica.domain.repository.EstoqueRepository;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.List;
@@ -106,5 +110,75 @@ public class RelatorioController {
             .toList();
 
         return Map.of("vencendo", vencendo, "expiradas", expiradas);
+    }
+
+    @GetMapping("/faturamento-por-periodo")
+    @PreAuthorize("hasRole('GERENTE')")
+    @Operation(summary = "Faturamento por período", description = "Retorna faturamento total e por dia no intervalo informado")
+    @ApiResponse(responseCode = "200", description = "Faturamento por período")
+    public Map<String, Object> faturamentoPorPeriodo(
+            @Parameter(description = "Data início (YYYY-MM-DD)") @RequestParam String inicio,
+            @Parameter(description = "Data fim (YYYY-MM-DD)") @RequestParam String fim) {
+        LocalDate inicioDate = LocalDate.parse(inicio);
+        LocalDate fimDate = LocalDate.parse(fim);
+        ZoneId zone = ZoneId.systemDefault();
+        Instant inicioInstant = inicioDate.atStartOfDay(zone).toInstant();
+        Instant fimInstant = fimDate.atTime(23, 59, 59).atZone(zone).toInstant();
+
+        var ordens = ordemRepository.findByAtivoTrueOrderByCriadoEmDesc().stream()
+            .filter(o -> o.getCriadoEm() != null
+                && !o.getCriadoEm().isBefore(inicioInstant)
+                && !o.getCriadoEm().isAfter(fimInstant)
+                && (o.getStatus() == com.assistencia.tecnica.domain.enums.StatusOrdemServico.PRONTO
+                    || o.getStatus() == com.assistencia.tecnica.domain.enums.StatusOrdemServico.ENTREGUE))
+            .toList();
+
+        BigDecimal total = ordens.stream()
+            .map(com.assistencia.tecnica.domain.model.OrdemServico::getValorTotal)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        Map<String, Double> porDia = ordens.stream()
+            .collect(Collectors.groupingBy(
+                o -> o.getCriadoEm().atZone(zone).toLocalDate().toString(),
+                Collectors.summingDouble(o -> o.getValorTotal().doubleValue())
+            ));
+
+        Map<String, Object> resultado = new HashMap<>();
+        resultado.put("total", total);
+        resultado.put("porDia", porDia);
+        resultado.put("periodo", Map.of("inicio", inicio, "fim", fim));
+        return resultado;
+    }
+
+    @GetMapping("/tecnico-performance")
+    @PreAuthorize("hasRole('GERENTE')")
+    @Operation(summary = "Performance por técnico", description = "Total de ordens e faturamento por técnico")
+    @ApiResponse(responseCode = "200", description = "Performance por técnico")
+    public List<Map<String, Object>> tecnicoPerformance() {
+        var ordens = ordemRepository.findByAtivoTrueOrderByCriadoEmDesc().stream()
+            .filter(o -> o.getStatus() == com.assistencia.tecnica.domain.enums.StatusOrdemServico.PRONTO
+                    || o.getStatus() == com.assistencia.tecnica.domain.enums.StatusOrdemServico.ENTREGUE)
+            .toList();
+
+        return ordens.stream()
+            .collect(Collectors.groupingBy(
+                o -> o.getTecnico().getId(),
+                Collectors.collectingAndThen(
+                    Collectors.toList(),
+                    lista -> {
+                        Map<String, Object> m = new HashMap<>();
+                        m.put("tecnico", Map.of("id", lista.get(0).getTecnico().getId(), "nome", lista.get(0).getTecnico().getNome()));
+                        m.put("total", lista.size());
+                        double faturamento = lista.stream()
+                            .mapToDouble(o -> o.getValorTotal().doubleValue())
+                            .sum();
+                        m.put("faturamento", faturamento);
+                        return m;
+                    }
+                )
+            ))
+            .values()
+            .stream()
+            .toList();
     }
 }

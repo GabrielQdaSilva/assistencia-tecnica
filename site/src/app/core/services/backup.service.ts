@@ -5,7 +5,7 @@ import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class BackupService {
-  private readonly baseUrl = `${environment.apiUrl}/api/backup`;
+  private readonly baseUrl = `${environment.apiUrl}/backup`;
 
   constructor(private http: HttpClient) {}
 

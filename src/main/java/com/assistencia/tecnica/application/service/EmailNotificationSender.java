@@ -39,7 +39,7 @@ public class EmailNotificationSender implements NotificationSender {
             MimeMessage mensagem = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mensagem, "UTF-8");
             helper.setFrom(remetente);
-            helper.setTo(mascarar(destinatario));
+            helper.setTo(destinatario);
             helper.setSubject(assunto);
             helper.setText(corpo, true);
             mailSender.send(mensagem);

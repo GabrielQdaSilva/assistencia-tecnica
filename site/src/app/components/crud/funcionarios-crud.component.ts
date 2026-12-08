@@ -3,185 +3,141 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { FuncionariosService } from '../../core/services/funcionarios.service';
-import { Funcionario, HistoricoFuncionario } from '../../core/types/api';
+import { Funcionario as FuncionarioApi } from '../../core/types/api';
 import { CreateFuncionarioRequest } from '../../core/types/api';
+import { FuncionarioFormModel } from '../funcionario-form/funcionario-form.component';
+import { FuncionarioListaComponent, ListaCrudState, Funcionario } from '../funcionario-lista/funcionario-lista.component';
 import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.component';
 import { AuthService } from '../../core/services/auth.service';
+import { FuncionarioFormComponent } from '../funcionario-form/funcionario-form.component';
 
 @Component({
   selector: 'app-funcionarios-crud',
   standalone: true,
-  imports: [CommonModule, FormsModule, ConfirmDialogComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    FuncionarioFormComponent,
+    FuncionarioListaComponent,
+    ConfirmDialogComponent
+  ],
   template: `
-    <div class="crud-bar">
-      <button class="btn-primary" (click)="toggleForm()">
-        {{ showNewForm ? 'Cancelar' : '+ Novo Funcionário' }}
-      </button>
-    </div>
-
-    @if (showNewForm) {
-      <div class="form-card">
-        <h3>Novo Funcionário</h3>
-        <div class="form-grid">
-          <label class="field">
-            <span class="field-label">Nome<span class="field-required">*</span></span>
-            <input [(ngModel)]="form.nome" placeholder="Nome" class="inp" [class.inp-error]="formErrors['nome']"/>
-            @if (formErrors['nome']) { <span class="field-error">{{ formErrors['nome'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Cargo<span class="field-required">*</span></span>
-            <input [(ngModel)]="form.cargo" placeholder="Cargo" class="inp" [class.inp-error]="formErrors['cargo']"/>
-            @if (formErrors['cargo']) { <span class="field-error">{{ formErrors['cargo'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Telefone</span>
-            <input [(ngModel)]="form.telefone" placeholder="Telefone" class="inp" [class.inp-error]="formErrors['telefone']"/>
-            @if (formErrors['telefone']) { <span class="field-error">{{ formErrors['telefone'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Email</span>
-            <input [(ngModel)]="form.email" placeholder="Email" class="inp" [class.inp-error]="formErrors['email']"/>
-            @if (formErrors['email']) { <span class="field-error">{{ formErrors['email'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Salário</span>
-            <input [(ngModel)]="form.salario" type="number" placeholder="Salário (R$)" class="inp" [class.inp-error]="formErrors['salario']"/>
-            @if (formErrors['salario']) { <span class="field-error">{{ formErrors['salario'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Senha</span>
-            <input [(ngModel)]="form.senha" type="password" placeholder="Senha (admin)" class="inp"/>
-          </label>
-        </div>
-        <button class="btn-primary" [disabled]="loading" (click)="salvar()">
-          @if (loading) { Salvando... } @else { Salvar }
-        </button>
-        @if (erroGeral) {
-          <p class="err">{{ erroGeral }}</p>
-        }
-      </div>
-    }
-
-    <div class="consult-card">
-      <h3>Consultar</h3>
-      <div class="scope-buttons">
-        <button class="scope-btn" [class.active]="campo === 'id'" (click)="campo='id'">ID</button>
-        <button class="scope-btn" [class.active]="campo === 'nome'" (click)="campo='nome'">Nome</button>
-        <button class="scope-btn" [class.active]="campo === 'cargo'" (click)="campo='cargo'">Cargo</button>
-        <button class="scope-btn" [class.active]="campo === 'email'" (click)="campo='email'">Email</button>
-        <button class="scope-btn" [class.active]="campo === 'telefone'" (click)="campo='telefone'">Telefone</button>
-      </div>
-      <div class="consult-row">
-        <input [(ngModel)]="valor" (input)="consultar()" [placeholder]="'Buscar por ' + campo" class="inp"/>
-      </div>
-      @if (resultados.length > 0) {
-        <div class="consult-result">
-          <p class="consult-count">{{ resultados.length }} resultado(s)</p>
-          @for (r of resultados; track r.id) {
-            <div class="consult-item">
-              <p><strong>ID:</strong> {{ r.id }}</p>
-              <p><strong>Nome:</strong> {{ r.nome }}</p>
-              <p><strong>Cargo:</strong> {{ r.cargo }}</p>
-              <p><strong>Telefone:</strong> {{ r.telefone }}</p>
-              <p><strong>Email:</strong> {{ r.email }}</p>
-              <p><strong>Salário:</strong> {{ r.salario ? 'R$ ' + r.salario.toFixed(2) : '-' }}</p>
-            </div>
-          }
-        </div>
-      }
-      @if (erro) {
-        <p class="err">{{ erro }}</p>
-      }
-    </div>
-
-    <div class="table-wrapper">
-      @if (listLoading) {
-        <p class="empty">Carregando...</p>
-      } @else if (itens.length === 0) {
-        <p class="empty">Nenhum funcionário cadastrado.</p>
-      } @else {
-        <table>
-          <thead>
-            <tr><th>ID</th><th>Nome</th><th>Cargo</th><th>Telefone</th><th>Email</th><th>Salário</th><th>Ações</th></tr>
-          </thead>
-          <tbody>
-            @for (f of itens; track f.id) {
-              <tr>
-                <td>{{ f.id }}</td>
-                <td>{{ f.nome }}</td>
-                <td>{{ f.cargo }}</td>
-                <td>{{ f.telefone }}</td>
-                <td>{{ f.email }}</td>
-                <td>{{ f.salario ? 'R$ ' + f.salario.toFixed(2) : '-' }}</td>
-                <td class="actions">
-                  <button class="btn-sm btn-blue" (click)="editar(f)">Editar</button>
-                  <button class="btn-sm btn-red" (click)="confirmExcluir(f)">Excluir</button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      }
-    </div>
-
-    @if (showEditForm) {
-      <div class="form-card">
-        <h3>Editar Funcionário</h3>
-        <div class="form-grid">
-          <label class="field">
-            <span class="field-label">Nome<span class="field-required">*</span></span>
-            <input [(ngModel)]="form.nome" placeholder="Nome" class="inp" [class.inp-error]="formErrors['nome']"/>
-            @if (formErrors['nome']) { <span class="field-error">{{ formErrors['nome'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Cargo<span class="field-required">*</span></span>
-            <input [(ngModel)]="form.cargo" placeholder="Cargo" class="inp" [class.inp-error]="formErrors['cargo']"/>
-            @if (formErrors['cargo']) { <span class="field-error">{{ formErrors['cargo'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Telefone</span>
-            <input [(ngModel)]="form.telefone" placeholder="Telefone" class="inp" [class.inp-error]="formErrors['telefone']"/>
-            @if (formErrors['telefone']) { <span class="field-error">{{ formErrors['telefone'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Email</span>
-            <input [(ngModel)]="form.email" placeholder="Email" class="inp" [class.inp-error]="formErrors['email']"/>
-            @if (formErrors['email']) { <span class="field-error">{{ formErrors['email'] }}</span> }
-          </label>
-          <label class="field">
-            <span class="field-label">Salário</span>
-            <input [(ngModel)]="form.salario" type="number" placeholder="Salário (R$)" class="inp" [class.inp-error]="formErrors['salario']"/>
-            @if (formErrors['salario']) { <span class="field-error">{{ formErrors['salario'] }}</span> }
-          </label>
-        </div>
-        <div class="form-actions">
-          <button class="btn-primary" [disabled]="loading" (click)="salvar()">
-            @if (loading) { Salvando... } @else { Salvar }
+      <div class="page-card">
+        <div class="page-header">
+          <h2>Funcionários</h2>
+          <button class="btn btn-primary" (click)="toggleNovo()" aria-label="Adicionar funcionário">
+            + Novo Funcionário
           </button>
-          <button class="btn-sec" (click)="cancelar()">Cancelar</button>
         </div>
-        @if (erroGeral) {
-          <p class="err">{{ erroGeral }}</p>
+
+        <!-- Formulário para novo funcionário -->
+        @if (showNovo) {
+          <app-funcionario-form
+                      [form]="form"
+                      [errors]="errors"
+                      [loading]="loading"
+                      title="Novo Funcionário"
+                      submitLabel="Salvar"
+                      [showPassword]="true"
+                      [errorMessage]="erroGeral"
+                      (submit)="salvar()"
+                      (cancel)="toggleNovo()">
+                    </app-funcionario-form>
         }
+
+        <!-- Formulário para editar funcionário -->
+        @if (showEditar && editandoId) {
+          <app-funcionario-form
+                      [form]="form"
+                      [errors]="errors"
+                      [loading]="loading"
+                      title="Editar Funcionário"
+                      submitLabel="Atualizar"
+                      [showPassword]="false"
+                      [errorMessage]="erroGeral"
+                      (submit)="salvar()"
+                      (cancel)="cancelar()">
+                    </app-funcionario-form>
+        }
+
+        <!-- Consulta rápida -->
+        @if (!showNovo && !showEditar) {
+          <div class="consult-card">
+            <h3>Consultar Funcionários</h3>
+
+            <div class="scope-buttons">
+              <button
+                type="button"
+                class="scope-btn"
+                [class.active]="busca.campo === 'id'"
+                (click)="busca.campo = 'id'">ID</button>
+
+              <button
+                type="button"
+                class="scope-btn"
+                [class.active]="busca.campo === 'nome'"
+                (click)="busca.campo = 'nome'">Nome</button>
+
+              <button
+                type="button"
+                class="scope-btn"
+                [class.active]="busca.campo === 'cargo'"
+                (click)="busca.campo = 'cargo'">Cargo</button>
+            </div>
+
+            <div class="consult-row">
+              <input
+                type="text"
+                [(ngModel)]="busca.valor"
+                [placeholder]="'Buscar por ' + getLabelBusca(busca.campo)"
+                class="input inp-sm"
+                (input)="realizarBusca()"/>
+            </div>
+
+            @if (resultadosBusca.length > 0) {
+              <div class="consult-result">
+                <p class="consult-count">{{ resultadosBusca.length }} resultado(s)</p>
+
+                @for (r of resultadosBusca; track r.id) {
+                  <div class="consult-item">
+                    <p><strong>ID:</strong> {{ r.id }}</p>
+                    <p><strong>Nome:</strong> {{ r.nome }}</p>
+                    <p><strong>Cargo:</strong> {{ r.cargo }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (busca.erro) {
+              <p class="alert-box alert-danger" role="alert">
+                {{ busca.erro }}
+              </p>
+            }
+          </div>
+        }
+
+        <app-funcionario-lista
+          [state]="listaState"
+          (edit)="editar($event)"
+          (delete)="confirmarExclusao($event)">
+        </app-funcionario-lista>
       </div>
-    }
 
-    <app-confirm-dialog
-      [show]="confirm.show"
-      [title]="confirm.title"
-      [text]="confirm.text"
-      [loading]="confirm.loading"
-      (confirmar)="confirmOk()"
-      (cancelar)="confirmCancel()"
-    />
+      <app-confirm-dialog
+        [show]="confirm.show"
+        [title]="confirm.title"
+        [text]="confirm.text"
+        [loading]="confirm.loading"
+        (confirmar)="excluir()"
+        (cancelar)="confirmarCancelar()">
+      </app-confirm-dialog>
 
-    @if (sucesso) {
-      <p class="success">{{ sucesso }}</p>
-    }
-    @if (!showNewForm && !showEditForm && erroGeral) {
-      <p class="err">{{ erroGeral }}</p>
-    }
-  `,
+      @if (sucesso) {
+        <p class="alert-box alert-success" role="alert">
+          {{ sucesso }}
+        </p>
+      }
+    `,
   styles: [`
     :host { display: flex; flex-direction: column; gap: var(--space-5); }
     .crud-bar { display: flex; gap: var(--space-2); }
@@ -282,180 +238,202 @@ import { AuthService } from '../../core/services/auth.service';
   `]
 })
 export class FuncionariosCrudComponent implements OnInit, OnDestroy {
-  constructor(private service: FuncionariosService, private cdr: ChangeDetectorRef, private el: ElementRef, public auth: AuthService) {}
-
-  itens: Funcionario[] = [];
-  showNewForm = false;
-  showEditForm = false;
-  editId: number | null = null;
-  form: Partial<Funcionario> = {};
-  loading = false;
-  listLoading = false;
-  campo = 'id';
-  valor = '';
-  resultados: Funcionario[] = [];
-  erro = '';
-  sucesso = '';
-  erroGeral = '';
-  formErrors: Record<string, string> = {};
-
   private destroy$ = new Subject<void>();
-  confirm = { show: false, title: '', text: '', loading: false, item: null as Funcionario | null };
 
-  ngOnInit() { this.listar(); }
+  // Estados de UI
+  showNovo = false;
+  showEditar = false;
+  editandoId: number | null = null;
+  sucesso: string | null = null;
+  erroGeral: string = '';
+
+  // Formulário
+  form: Partial<Funcionario> = {};
+  errors: Record<string, string> = {};
+  loading = false;
+
+  // Busca rápida
+  resultadosBusca: Funcionario[] = [];
+  busca = {
+    campo: 'id' as 'id' | 'nome' | 'cargo',
+    valor: '',
+    erro: '',
+    carregando: false
+  };
+
+  // Estado da lista
+    listaState: ListaCrudState = {
+      items: [],
+      loading: false,
+      loadingText: 'Carregando...',
+      emptyText: 'Nenhum funcionário cadastrado.'
+    };
+
+    // Erro global da lista
+    listaErro: string | null = null;
+
+    // Confirmação
+      confirm = { show: false, title: '', text: '', loading: false, itemId: null as number | null };
+
+  constructor(
+    private service: FuncionariosService,
+    private cdr: ChangeDetectorRef,
+    public auth: AuthService
+  ) {}
+
+  ngOnInit() { this.carregar(); }
 
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-  private maskTel(v: string): string {
-    const d = v.replace(/\D/g, '').slice(0, 11);
-    if (d.length <= 2) return `(${d}`;
-    if (d.length <= 6) return `(${d.slice(0,2)}) ${d.slice(2)}`;
-    if (d.length <= 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
-    return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
-  }
-
-  listar() {
-    this.listLoading = true;
-    this.service.list({ limit: 100 }).pipe(takeUntil(this.destroy$)).subscribe({
-      next: d => { this.itens = d.data || []; this.listLoading = false; this.cdr.detectChanges(); },
-      error: () => { this.erroGeral = 'Erro ao carregar.'; this.listLoading = false; this.cdr.detectChanges(); }
-    });
-  }
-
-  salvar() {
-    this.formErrors = {};
-    if (!this.form.nome) { this.formErrors['nome'] = 'Nome é obrigatório.'; }
-    if (!this.form.cargo) { this.formErrors['cargo'] = 'Cargo é obrigatório.'; }
-    if (this.form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
-      this.formErrors['email'] = 'Email inválido.';
-    }
-    if (this.form.salario && this.form.salario < 0) {
-      this.formErrors['salario'] = 'Salário não pode ser negativo.';
-    }
-    if (Object.keys(this.formErrors).length) return;
-    const dup = this.itens.find(f =>
-      f.id !== this.editId && (
-        f.nome.toLowerCase() === this.form.nome?.toLowerCase() ||
-        (this.form.email && f.email.toLowerCase() === this.form.email.toLowerCase()) ||
-        (this.form.telefone && f.telefone === this.form.telefone)
-      )
-    );
-    if (dup) {
-      this.erroGeral = 'Já existe um funcionário com este nome, email ou telefone.';
-      return;
-    }
-
-    this.loading = true;
-    this.erroGeral = '';
-    const editando = !!this.editId;
-    const user = this.auth.getUser();
-    const responsavel = user?.nome ?? 'Sistema';
-
-    let op: any;
-    if (editando) {
-      const original = this.itens.find(f => f.id === this.editId);
-      const historico: HistoricoFuncionario[] = [];
-      const campos: (keyof Funcionario)[] = ['nome', 'cargo', 'telefone', 'email', 'salario'];
-      for (const campo of campos) {
-        const ant = String(original?.[campo] ?? '');
-        const novo = String(this.form[campo] ?? '');
-        if (ant !== novo) {
-          historico.push({ campo, valorAnterior: ant, valorNovo: novo, data: new Date().toISOString(), responsavel });
-        }
+  async carregar() {
+      this.listaState.loading = true;
+      try {
+        const data = await this.service.list({ limit: 100 }).toPromise();
+        this.listaState.items = data?.data || [];
+        this.listaErro = null;
+      } catch (e) {
+        this.listaErro = 'Erro ao carregar funcionários';
+      } finally {
+        this.listaState.loading = false;
       }
-      op = this.service.update(this.editId!, { ...this.form as Funcionario });
-    } else {
-      op = this.service.create(this.form as CreateFuncionarioRequest);
     }
 
-    op.pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => {
-        this.loading = false;
-        this.showNewForm = false;
-        this.showEditForm = false;
-        this.editId = null;
+  toggleNovo() {
+      this.showNovo = !this.showNovo;
+      if (!this.showNovo) {
+        this.showEditar = false;
+        this.editandoId = null;
         this.form = {};
-        this.sucesso = editando ? 'Funcionário atualizado.' : 'Funcionário cadastrado.';
-        this.cdr.detectChanges();
-        setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000);
-        this.listar();
-      },
-      error: () => { this.erroGeral = 'Erro ao salvar.'; this.loading = false; this.cdr.detectChanges(); }
-    });
-  }
-
-  toggleForm() {
-    this.showNewForm = !this.showNewForm;
-    this.showEditForm = false;
-    this.editId = null;
-    this.form = {};
-    this.sucesso = '';
-    this.erroGeral = '';
-    this.formErrors = {};
-    if (this.showNewForm) this.scrollToForm();
-  }
-
-  private scrollToForm() {
-    setTimeout(() => {
-      const el = this.el.nativeElement.querySelector('.form-card');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        (el.querySelector('input, select, textarea') as HTMLElement)?.focus();
+        this.errors = {};
+        this.erroGeral = '';
       }
-    }, 100);
-  }
+    }
 
-  editar(f: Funcionario) {
-    this.editId = f.id ?? null;
-    this.form = { ...f, senha: undefined };
-    this.showNewForm = false;
-    this.showEditForm = true;
-    this.sucesso = '';
-    this.erroGeral = '';
-    this.formErrors = {};
-    this.scrollToForm();
-  }
+  async salvar() {
+      this.errors = {};
+
+      if (!this.form.nome) this.errors['nome'] = 'Nome é obrigatório';
+      if (!this.form.cargo) this.errors['cargo'] = 'Cargo é obrigatório';
+      if (this.form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.form.email)) {
+        this.errors['email'] = 'Email inválido';
+      }
+
+      if (Object.keys(this.errors).length) return;
+
+      const dup = this.listaState.items.find(f =>
+            f.id !== this.editandoId && (
+              f.nome.toLowerCase() === this.form.nome?.toLowerCase() ||
+              (this.form.email && f.email?.toLowerCase() === this.form.email.toLowerCase()) ||
+              (this.form.telefone && f.telefone === this.form.telefone)
+            )
+          );
+      if (dup) {
+        this.erroGeral = 'Já existe um funcionário com este nome, email ou telefone';
+        return;
+      }
+
+      const editando = !!this.editandoId;
+          this.loading = true;
+          this.erroGeral = '';
+
+          try {
+            if (editando && this.editandoId) {
+              await this.service.update(this.editandoId, this.form as Funcionario).toPromise();
+              this.sucesso = 'Funcionário atualizado.';
+            } else {
+              await this.service.create(this.form as CreateFuncionarioRequest).toPromise();
+              this.sucesso = 'Funcionário cadastrado.';
+            }
+
+            this.showNovo = false;
+            this.showEditar = false;
+            this.editandoId = null;
+            this.form = {};
+            await this.carregar();
+      } catch (e) {
+        this.erroGeral = 'Erro ao salvar.';
+      } finally {
+        this.loading = false;
+        setTimeout(() => { this.sucesso = null; this.cdr.detectChanges(); }, 3000);
+      }
+    }
+
+  editar(funcionario: Funcionario) {
+      if (funcionario.id) {
+        this.editandoId = funcionario.id;
+        this.form = { ...funcionario };
+        this.showEditar = true;
+        this.showNovo = false;
+        this.sucesso = null;
+        this.erroGeral = '';
+        this.errors = {};
+      }
+    }
 
   cancelar() {
-    this.showNewForm = false;
-    this.showEditForm = false;
-    this.editId = null;
-    this.form = {};
-    this.erroGeral = '';
-    this.formErrors = {};
-  }
-
-  confirmExcluir(f: Funcionario) {
-    this.confirm = { show: true, title: 'Excluir Funcionário', text: `Excluir "${f.nome}"? Esta ação não pode ser desfeita.`, loading: false, item: f };
-  }
-  confirmOk() {
-    const f = this.confirm.item; if (!f?.id) return; this.confirm.loading = true;
-    this.service.delete(f.id).pipe(takeUntil(this.destroy$)).subscribe({
-      next: () => { this.confirm = { show: false, title: '', text: '', loading: false, item: null }; this.sucesso = 'Funcionário excluído.'; this.cdr.detectChanges(); setTimeout(() => { this.sucesso = ''; this.cdr.detectChanges(); }, 3000); this.listar(); },
-      error: () => { this.confirm.show = false; this.erroGeral = 'Erro ao excluir.'; this.cdr.detectChanges(); }
-    });
-  }
-  confirmCancel() { this.confirm = { show: false, title: '', text: '', loading: false, item: null }; }
-
-  private n(v: string): string {
-    return v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  }
-
-  consultar() {
-    this.erro = '';
-    this.resultados = [];
-    if (!this.valor) { this.cdr.detectChanges(); return; }
-    const val = this.n(this.valor);
-    if (this.campo === 'id') {
-      this.resultados = this.itens.filter(f => String(f.id).includes(val));
-      if (this.resultados.length === 0) this.erro = 'Não encontrado.';
-    } else {
-      this.resultados = this.itens.filter(f => this.n(String(f[this.campo as keyof Funcionario] ?? '')).includes(val));
-      if (this.resultados.length === 0) this.erro = 'Não encontrado.';
+      this.showEditar = false;
+      this.showNovo = false;
+      this.editandoId = null;
+      this.form = {};
+      this.errors = {};
+      this.erroGeral = '';
     }
-    this.cdr.detectChanges();
+
+  async excluir() {
+      const id = this.confirm.itemId;
+      if (!id) return;
+      try {
+        await this.service.delete(id).toPromise();
+        await this.carregar();
+        this.sucesso = 'Funcionário excluído.';
+      } catch (e) {
+        this.erroGeral = 'Erro ao excluir.';
+      } finally {
+        this.confirm = { show: false, title: '', text: '', loading: false, itemId: null };
+        setTimeout(() => { this.sucesso = null; }, 3000);
+      }
+    }
+
+  confirmarExclusao(funcionario: Funcionario) {
+      if (funcionario.id) {
+        this.confirm = {
+          show: true,
+          title: 'Excluir Funcionário',
+          text: `Excluir "${funcionario.nome}"? Esta ação não pode ser desfeita.`,
+          loading: false,
+          itemId: funcionario.id
+        };
+      }
+    }
+
+    confirmarCancelar() {
+      this.confirm = { show: false, title: '', text: '', loading: false, itemId: null };
+    }
+
+  getLabelBusca(campo: string): string {
+    const labels: Record<string, string> = { id: 'ID', nome: 'Nome', cargo: 'Cargo' };
+    return labels[campo] || 'termo';
+  }
+
+  async realizarBusca() {
+    this.resultadosBusca = [];
+    this.busca.erro = '';
+
+    if (!this.busca.valor) return;
+
+    const v = this.busca.valor.toLowerCase();
+    const campo = this.busca.campo;
+
+    this.resultadosBusca = this.listaState.items.filter(f => {
+      const val = campo === 'id' ? String(f.id) : String(f[campo as keyof Funcionario] || '');
+      return val.toLowerCase().includes(v);
+    });
+
+    if (this.resultadosBusca.length === 0) {
+      this.busca.erro = 'Nenhum resultado encontrado.';
+    }
   }
 }

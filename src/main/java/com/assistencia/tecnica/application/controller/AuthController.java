@@ -24,11 +24,9 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.util.Collections;
 import java.util.concurrent.ConcurrentHashMap;
 
 @RestController
@@ -104,10 +102,6 @@ public class AuthController {
         Funcionario funcionario = funcionarioRepository.findByEmailAndAtivoTrue(request.email())
             .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));
 
-        SecurityContextHolder.getContext().setAuthentication(
-            new UsernamePasswordAuthenticationToken(funcionario.getEmail(), null, Collections.emptyList())
-        );
-
         Instant expiracaoRefresh = Instant.now().plusMillis(refreshExpirationMs);
         String jti = tokenService.emitir(funcionario, expiracaoRefresh);
         String accessToken = jwtUtil.generateToken(funcionario);
@@ -164,7 +158,6 @@ public class AuthController {
                 tokenService.revogar(jti);
             }
         }
-        SecurityContextHolder.clearContext();
         return ResponseEntity.noContent().build();
     }
 
@@ -176,6 +169,9 @@ public class AuthController {
         @ApiResponse(responseCode = "401", description = "Não autenticado")
     })
     public ResponseEntity<FuncionarioDTO> me(Authentication authentication) {
+        if (authentication == null || authentication.getName() == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         String email = authentication.getName();
         Funcionario funcionario = funcionarioRepository.findByEmailAndAtivoTrue(email)
             .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));

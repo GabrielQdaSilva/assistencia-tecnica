@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap, catchError, of, map } from 'rxjs';
+import { BehaviorSubject, Observable, tap, catchError, of, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   LoginRequest,
@@ -10,7 +10,7 @@ import {
   Funcionario
 } from '../types/api';
 
-export type Papel = 'funcionario' | 'cliente' | 'gerente';
+export type Papel = 'funcionario' | 'cliente' | 'gerente' | 'atendente';
 
 export interface AuthUser {
   id: number;
@@ -90,9 +90,13 @@ export class AuthService {
     return this.userSubject.value?.papel === 'gerente';
   }
 
-  isFuncionarioOuGerente(): boolean {
+  isAtendente(): boolean {
+    return this.userSubject.value?.papel === 'atendente';
+  }
+
+  isFuncionarioOuGerenteOuAtendente(): boolean {
     const p = this.userSubject.value?.papel;
-    return p === 'funcionario' || p === 'gerente';
+    return p === 'funcionario' || p === 'gerente' || p === 'atendente';
   }
 
   getAttemptsRestantes(): number {
@@ -102,13 +106,14 @@ export class AuthService {
   /** Login funcionário via JWT */
   loginFuncionario(email: string, senha: string): Observable<AuthUser | null> {
     const payload: LoginRequest = { email, senha };
-    return this.http.post<LoginResponse>(`${environment.apiUrl}/api/auth/login`, payload).pipe(
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload).pipe(
       tap(response => this.setSession(response)),
-      catchError(() => {
+      catchError((error) => {
         this.tentativasFalhas++;
         this.clearStorage();
         this.userSubject.next(null);
-        return of(null);
+        // Re-throw error so callers can handle it (e.g., show 401 message)
+        return throwError(() => error);
       }),
       map(response => this.mapUserFromResponse(response!))
     );
@@ -127,7 +132,7 @@ export class AuthService {
     }
 
     const payload: RefreshTokenRequest = { refreshToken };
-    return this.http.post<RefreshTokenResponse>(`${environment.apiUrl}/api/auth/refresh`, payload).pipe(
+    return this.http.post<RefreshTokenResponse>(`${environment.apiUrl}/auth/refresh`, payload).pipe(
       tap(response => {
         this.accessTokenSubject.next(response.accessToken);
         this.refreshTokenSubject.next(response.refreshToken);
@@ -139,7 +144,7 @@ export class AuthService {
 
   /** Get current user profile */
   me(): Observable<Funcionario> {
-    return this.http.get<Funcionario>(`${environment.apiUrl}/api/auth/me`);
+    return this.http.get<Funcionario>(`${environment.apiUrl}/auth/me`);
   }
 
   private setSession(response: LoginResponse): void {
@@ -151,11 +156,15 @@ export class AuthService {
   }
 
   private mapUserFromResponse(response: LoginResponse): AuthUser {
-    const papel = response.user.cargo?.toLowerCase() === 'gerente' ? 'gerente' : 'funcionario';
+    const cargo = response.user.cargo?.toLowerCase();
+    let papel: Papel = 'funcionario';
+    if (cargo === 'gerente') papel = 'gerente';
+    else if (cargo === 'atendente') papel = 'atendente';
+    
     const user: AuthUser = {
       id: response.user.id,
       nome: response.user.nome,
-      papel: papel as Papel,
+      papel: papel,
       cargo: response.user.cargo,
       email: response.user.email
     };

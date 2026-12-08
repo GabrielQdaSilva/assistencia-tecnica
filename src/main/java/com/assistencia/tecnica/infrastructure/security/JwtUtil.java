@@ -31,12 +31,20 @@ public class JwtUtil {
                    @Value("${app.security.jwt.expiration-ms:900000}") long accessExpirationMs,
                    @Value("${app.security.jwt.refresh-expiration-ms:604800000}") long refreshExpirationMs) {
         byte[] keyBytes;
-        if (secret == null || secret.isBlank()) {
-            keyBytes = new byte[32];
-            new java.security.SecureRandom().nextBytes(keyBytes);
-            log.warn("JWT_SECRET nao definida: usando chave aleatoria gerada em tempo de execucao. NAO USE EM PRODUCAO.");
-        } else {
-            keyBytes = Decoders.BASE64URL.decode(secret);
+        try {
+            if (secret == null || secret.isBlank()) {
+                keyBytes = new byte[32];
+                new java.security.SecureRandom().nextBytes(keyBytes);
+                log.warn("JWT_SECRET nao definida: usando chave aleatoria gerada em tempo de execucao. NAO USE EM PRODUCAO.");
+            } else {
+                keyBytes = Decoders.BASE64URL.decode(secret);
+                if (keyBytes.length < 32) {
+                    throw new IllegalArgumentException("JWT_SECRET deve ter pelo menos 32 bytes (256 bits) para HS256");
+                }
+            }
+        } catch (Exception e) {
+            log.error("Erro ao inicializar JWT key: {}", e.getMessage(), e);
+            throw new IllegalStateException("Falha ao configurar JWT: " + e.getMessage(), e);
         }
         this.key = Keys.hmacShaKeyFor(keyBytes);
         this.accessExpirationMs = accessExpirationMs;

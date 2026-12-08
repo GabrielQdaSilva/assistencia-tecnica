@@ -9,5 +9,8 @@
     "build:frontend": "cd site && npx ng build",
     "lint:frontend": "cd site && npx eslint src --ext .ts",
     "test:frontend": "cd site && npx vitest run --config vitest.config.ts"
+  },
+  "devDependencies": {
+    "express": "^5.3.0"
   }
 }
