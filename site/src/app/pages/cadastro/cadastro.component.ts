@@ -123,7 +123,7 @@ import { ClientesService } from '../../core/services/clientes.service';
       padding: var(--space-6);
     }
     .cadastro-card {
-      background: var(--color-white);
+      background: var(--card-bg);
       border: 1px solid var(--color-gray-200);
       border-radius: var(--radius-2xl);
       padding: var(--space-10) var(--space-8);
@@ -233,7 +233,7 @@ import { ClientesService } from '../../core/services/clientes.service';
     .field input:focus, .field select:focus {
       border-color: var(--color-primary);
       box-shadow: var(--focus-ring);
-      background: var(--color-white);
+      background: var(--card-bg);
     }
     .field input::placeholder { color: var(--color-text-tertiary); opacity: 0.6; }
 

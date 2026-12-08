@@ -162,7 +162,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     .chamados-crud { display: flex; flex-direction: column; gap: var(--space-5); }
     .crud-bar { display: flex; gap: var(--space-2); }
     .form-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
@@ -177,7 +177,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     }
     .btn-sec:hover { background: var(--color-gray-200); }
     .consult-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
@@ -185,7 +185,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     .consult-card h3 { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); margin-bottom: var(--space-3); color: var(--color-text-primary); }
     .consult-row { display: flex; gap: var(--space-2); align-items: center; }
     .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: var(--z-modal-backdrop); padding: var(--space-4); }
-    .modal-content { background: var(--color-white); border: 1px solid var(--color-surface-border); border-radius: var(--radius-xl); max-width: 640px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-2xl); }
+    .modal-content { background: var(--card-bg); border: 1px solid var(--color-surface-border); border-radius: var(--radius-xl); max-width: 640px; width: 100%; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-2xl); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--space-4); border-bottom: 1px solid var(--color-surface-border); }
     .modal-header h3 { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
     .modal-close { background: none; border: none; color: var(--color-text-tertiary); font-size: 1.5rem; cursor: pointer; padding: var(--space-1); border-radius: var(--radius-sm); }

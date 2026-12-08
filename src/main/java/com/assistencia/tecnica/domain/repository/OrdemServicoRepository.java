@@ -3,6 +3,7 @@ package com.assistencia.tecnica.domain.repository;
 import com.assistencia.tecnica.domain.model.OrdemServico;
 import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

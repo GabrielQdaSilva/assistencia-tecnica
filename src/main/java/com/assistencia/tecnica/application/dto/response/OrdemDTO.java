@@ -1,5 +1,6 @@
 package com.assistencia.tecnica.application.dto.response;
 
+import com.assistencia.tecnica.domain.enums.Prioridade;
 import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +27,8 @@ public record OrdemDTO(
     BigDecimal valorTotal,
     StatusOrdemServico status,
     String statusDescricao,
+    Prioridade prioridade,
+    Instant dataEntrada,
     Instant garantiaInicio,
     Instant garantiaFim,
     String observacoes,

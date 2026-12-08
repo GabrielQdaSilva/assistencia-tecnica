@@ -3,9 +3,11 @@ spring:
     name: assistencia-tecnica-backend
 
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/assistencia_tecnica}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
+    # Padrao local: H2 embarcado em modo PostgreSQL (zero instalacao — apenas rode a API).
+    # Para usar um PostgreSQL real (docker-compose, local ou Supabase), defina DATABASE_URL/DB_USERNAME/DB_PASSWORD.
+    url: ${DATABASE_URL:jdbc:h2:mem:assistencia;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
     hikari:
       maximum-pool-size: ${DB_MAX_POOL_SIZE:5}
       minimum-idle: ${DB_MIN_IDLE:2}
@@ -15,7 +17,7 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: ${DDL_AUTO:validate}
+      ddl-auto: ${DDL_AUTO:update}
     show-sql: ${JPA_SHOW_SQL:false}
     properties:
       hibernate:
@@ -27,6 +29,20 @@ spring:
     enabled: ${FLYWAY_ENABLED:true}
     locations: classpath:db/migration
     baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE:true}
+    baseline-version: 0
+    baseline-description: "Initial schema"
+    validate-on-migrate: false
+
+  # O schema/dados ficam sob responsabilidade do Flyway + DataLoader;
+  # desativa o sql init automatico do Spring (schema.sql/data.sql).
+  sql:
+    init:
+      mode: never
+
+  h2:
+    console:
+      enabled: ${H2_CONSOLE:true}
+      path: /h2-console
 
   mail:
     host: ${MAIL_HOST:smtp.resend.com}

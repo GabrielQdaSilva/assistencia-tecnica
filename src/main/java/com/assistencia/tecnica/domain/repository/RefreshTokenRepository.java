@@ -11,5 +11,7 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 
     Optional<RefreshToken> findByJti(String jti);
 
+    java.util.List<RefreshToken> findByFuncionarioId(Long funcionarioId);
+
     boolean existsByJtiAndRevokedAtIsNullAndExpiresAtAfter(String jti, java.time.Instant agora);
 }

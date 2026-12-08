@@ -15,6 +15,7 @@ import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Objects;
+import com.assistencia.tecnica.domain.enums.Prioridade;
 import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
 
 @Entity
@@ -64,6 +65,10 @@ public class OrdemServico extends Auditable {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private StatusOrdemServico status = StatusOrdemServico.NA_FILA;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private Prioridade prioridade = Prioridade.NORMAL;
 
     @Column(name = "garantia_inicio")
     private Instant garantiaInicio;
@@ -119,6 +124,10 @@ public class OrdemServico extends Auditable {
     public void setValorTotal(BigDecimal valorTotal) { this.valorTotal = valorTotal; }
     public StatusOrdemServico getStatus() { return status; }
     public void setStatus(StatusOrdemServico status) { this.status = status; }
+    public Prioridade getPrioridade() { return prioridade; }
+    public void setPrioridade(Prioridade prioridade) {
+        this.prioridade = prioridade == null ? Prioridade.NORMAL : prioridade;
+    }
     public Instant getGarantiaInicio() { return garantiaInicio; }
     public void setGarantiaInicio(Instant garantiaInicio) { this.garantiaInicio = garantiaInicio; }
     public Instant getGarantiaFim() { return garantiaFim; }

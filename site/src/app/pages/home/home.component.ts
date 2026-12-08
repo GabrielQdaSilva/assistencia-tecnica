@@ -42,21 +42,36 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
             </div>
             <div class="hero-visual">
               <div class="hero-device">
-                <svg width="260" height="340" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.9">
-                  <rect x="2" y="2" width="20" height="20" rx="2"/>
-                  <line x1="12" y1="6" x2="12.01" y2="6"/>
-                  <path d="M6 12h12"/>
-                  <path d="M12 16l-2-2 2-2"/>
-                </svg>
+                <div class="os-card">
+                  <div class="os-card-top">
+                    <span class="os-card-id">OS #1042</span>
+                    <span class="os-card-status">Em análise</span>
+                  </div>
+                  <div class="os-card-device">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.8" aria-hidden="true"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></svg>
+                    <span>MacBook Pro 14"</span>
+                  </div>
+                  <ul class="os-card-steps">
+                    <li class="done"><span class="step-dot"></span>Diagnóstico</li>
+                    <li class="done"><span class="step-dot"></span>Orçamento aprovado</li>
+                    <li class="active"><span class="step-dot"></span>Reparo em andamento</li>
+                    <li><span class="step-dot"></span>Pronto para retirada</li>
+                  </ul>
+                  <div class="os-card-progress"><span></span></div>
+                  <div class="os-card-foot">
+                    <span class="os-card-eta">Previsão: hoje, 18h</span>
+                    <span class="os-card-garantia">90 dias de garantia</span>
+                  </div>
+                </div>
               </div>
               <div class="hero-float left top">
                 <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--color-primary)" stroke-width="1.5"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
               </div>
               <div class="hero-float right bottom">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-success)" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
               </div>
               <div class="hero-float left bottom">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ff9f0a" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--color-warning)" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><path d="M2 12h20"/><path d="M12 2v20"/></svg>
               </div>
             </div>
           </div>
@@ -206,9 +221,24 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
 
     .hero {
       padding: 120px 24px 96px;
-      background: var(--color-white);
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 20%, var(--color-primary-light) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 15% 80%, var(--color-secondary-light) 0%, transparent 60%),
+        var(--color-surface);
       overflow: hidden;
       position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--color-surface-border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-surface-border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 0%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 0%, transparent 75%);
+      opacity: .5;
+      pointer-events: none;
     }
     .hero-inner { max-width: 1280px; margin: 0 auto; position: relative; z-index: 1; }
     .hero-grid {
@@ -281,26 +311,73 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
     .hero-visual { position: relative; }
     .hero-device {
       width: 100%;
-      max-width: 320px;
-      height: 420px;
-      border-radius: var(--radius-2xl);
-      background: linear-gradient(135deg, var(--color-gray-100), var(--color-gray-200));
-      box-shadow: var(--shadow-2xl);
+      max-width: 330px;
+      height: 440px;
+      border-radius: 36px;
+      background: linear-gradient(150deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      box-shadow: var(--shadow-2xl), inset 0 1px 0 rgba(255,255,255,.25);
       margin: 0 auto;
+      padding: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
     }
-    .hero-device svg {
-      width: 200px;
-      height: 260px;
-      color: var(--color-primary);
+    /* Mini mockup de acompanhamento de OS dentro do aparelho */
+    .os-card {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: var(--space-5);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
     }
+    .os-card-top { display: flex; justify-content: space-between; align-items: center; }
+    .os-card-id { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--color-text-tertiary); letter-spacing: .04em; }
+    .os-card-status {
+      font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
+      color: var(--color-warning-text); background: var(--color-warning-light);
+      padding: 3px 10px; border-radius: var(--radius-full);
+    }
+    .os-card-device {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--color-text-primary);
+    }
+    .os-card-steps { list-style: none; padding: 0; margin: var(--space-1) 0 0; display: flex; flex-direction: column; gap: 10px; }
+    .os-card-steps li {
+      display: flex; align-items: center; gap: var(--space-2);
+      font-size: var(--font-size-xs); color: var(--color-text-tertiary);
+    }
+    .os-card-steps li.done { color: var(--color-text-secondary); }
+    .os-card-steps li.active { color: var(--color-primary); font-weight: var(--font-weight-semibold); }
+    .step-dot {
+      width: 8px; height: 8px; border-radius: var(--radius-full);
+      background: var(--color-gray-300); flex-shrink: 0;
+    }
+    li.done .step-dot { background: var(--color-success); }
+    li.active .step-dot { background: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); }
+    .os-card-progress {
+      height: 6px; border-radius: var(--radius-full);
+      background: var(--color-gray-200); overflow: hidden; margin-top: var(--space-1);
+    }
+    .os-card-progress span {
+      display: block; height: 100%; width: 62%; border-radius: var(--radius-full);
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      animation: os-progress 3.2s var(--transition-spring) both;
+    }
+    @keyframes os-progress { from { width: 8%; } to { width: 62%; } }
+    .os-card-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: var(--font-size-xs); color: var(--color-text-tertiary);
+      border-top: 1px solid var(--color-surface-border); padding-top: var(--space-3);
+    }
+    .os-card-garantia { color: var(--color-success); font-weight: var(--font-weight-semibold); }
     .hero-float {
       position: absolute;
-      background: var(--color-white);
-      border: 1px solid var(--color-gray-200);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-lg);
       padding: var(--space-3);
       box-shadow: var(--shadow-lg);
@@ -330,8 +407,8 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
     .stat-item {
       padding: var(--space-5);
       border-radius: var(--radius-lg);
-      border: 1px solid var(--color-gray-200);
-      background: var(--color-white);
+      border: 1px solid var(--color-surface-border);
+      background: var(--card-bg);
       transition: all var(--transition-base);
     }
     .stat-item:hover {
@@ -355,7 +432,7 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
       border-radius: var(--radius-full);
       background: var(--color-gray-200);
       margin: 0 auto var(--space-2);
-      animate: pulse 2s infinite;
+      animation: pulse 2s infinite;
     }
 
     .section {
@@ -386,8 +463,8 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
       gap: var(--space-6);
     }
     .service-card {
-      background: var(--color-white);
-      border: 1px solid var(--color-gray-200);
+      background: var(--card-bg);
+      border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl);
       padding: var(--space-6);
       transition: all var(--transition-base);
@@ -409,7 +486,12 @@ import { EquipamentosService } from '../../core/services/equipamentos.service';
       align-items: center;
       justify-content: center;
       margin-bottom: var(--space-4);
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.15);
+      box-shadow: 0 4px 12px var(--color-primary-glow);
+      transition: transform var(--transition-base), box-shadow var(--transition-base);
+    }
+    .service-card:hover .service-icon {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 8px 20px var(--color-primary-glow);
     }
     .service-card h3 {
       font-size: var(--font-size-lg);

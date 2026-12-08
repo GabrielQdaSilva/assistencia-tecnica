@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
@@ -9,6 +10,7 @@ import { FuncionariosService } from '../../core/services/funcionarios.service';
 import { EstoqueService } from '../../core/services/estoque.service';
 import { ChamadosService } from '../../core/services/chamados.service';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { OrdemServico, Cliente, Funcionario, EstoqueItem, Chamado } from '../../core/types/api';
 import { ChamadosCrudComponent } from '../../components/crud/chamados-crud.component';
 import { FuncionariosCrudComponent } from '../../components/crud/funcionarios-crud.component';
@@ -28,6 +30,13 @@ Chart.register(...registerables);
           <div class="dash-header-right">
             <span class="dash-badge dash-badge-gerente">Gerente</span>
             <a routerLink="/minha-conta-gerente" class="dash-badge" style="background:var(--color-gray-100);color:var(--color-text-primary);">Minha Conta</a>
+            <button class="dash-theme" (click)="alternarTema()" title="Alternar tema" aria-label="Alternar tema claro/escuro">
+              @if (theme.getTema() === 'escuro') {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              } @else {
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              }
+            </button>
             @if (auth.getUser(); as user) {
               <div class="dash-user">
                 <span class="dash-user-name">{{ user.nome }}</span>
@@ -70,54 +79,34 @@ Chart.register(...registerables);
 
       <main class="dash-main">
         @if (loading) {
-          <p class="loading-text">Carregando...</p>
+          <!-- Skeleton de carregamento -->
+          <div class="kpi-grid">
+            @for (i of [1,2,3,4,5,6,7,8]; track i) {
+              <div class="kpi-card kpi-skeleton">
+                <div class="skeleton" style="width:36px;height:36px;border-radius:10px;"></div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                  <div class="skeleton skeleton-line" style="width:60%;height:10px;"></div>
+                  <div class="skeleton skeleton-line kpi"></div>
+                </div>
+              </div>
+            }
+          </div>
+          <div class="dash-row">
+            <div class="skeleton" style="height:260px;"></div>
+            <div class="skeleton" style="height:260px;"></div>
+          </div>
         } @else if (aba === 'dashboard') {
           <!-- KPIs Globais -->
-          <div class="kpi-grid">
-            <div class="kpi-card">
-              <span class="kpi-label">Faturamento Total</span>
-              <span class="kpi-value">R$ {{ kpi.faturamentoTotal.toFixed(2) }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">OS Concluídas</span>
-              <span class="kpi-value">{{ kpi.ordensFechadas }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Ticket Médio</span>
-              <span class="kpi-value">R$ {{ kpi.ticketMedio.toFixed(2) }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Taxa de Conversão</span>
-              <span class="kpi-value">{{ kpi.taxaConversao }}%</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Faturamento do Mês</span>
-              <span class="kpi-value">R$ {{ kpi.faturamentoMes.toFixed(2) }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Valor em Aberto</span>
-              <span class="kpi-value">R$ {{ kpi.valorEmAberto.toFixed(2) }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Equipe</span>
-              <span class="kpi-value">{{ kpi.totalFuncionarios }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Clientes</span>
-              <span class="kpi-value">{{ kpi.totalClientes }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">OS em Aberto</span>
-              <span class="kpi-value">{{ kpi.ordensAbertas }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Chamados Abertos</span>
-              <span class="kpi-value">{{ kpi.chamadosAbertos }}</span>
-            </div>
-            <div class="kpi-card">
-              <span class="kpi-label">Estoque Baixo</span>
-              <span class="kpi-value" [style.color]="kpi.estoqueBaixo > 0 ? '#f87171' : ''">{{ kpi.estoqueBaixo }}</span>
-            </div>
+          <div class="kpi-grid animate-fade-in">
+            @for (c of kpiCards; track c.label) {
+              <div class="kpi-card" [class]="'kpi-card tone-' + c.tone">
+                <div class="kpi-icon" [innerHTML]="c.icon"></div>
+                <div class="kpi-body">
+                  <span class="kpi-label">{{ c.label }}</span>
+                  <span class="kpi-value num" [style.color]="c.alert && c.value !== '0' ? 'var(--color-error)' : ''">{{ c.value }}</span>
+                </div>
+              </div>
+            }
           </div>
 
           <!-- Linha: alertas + distribuição -->
@@ -206,11 +195,11 @@ Chart.register(...registerables);
                 <h3>Últimas OS</h3>
                 <div class="ultimas-os">
                   @for (o of ultimasOS; track o.id) {
-                    <div class="ultima-os-item">
+                    <div class="ultima-os-item" [style.border-left-color]="corStatus(o.status)">
                       <div class="ultima-os-top">
                         <span class="ultima-os-id">#{{ o.id }}</span>
                         <span class="ultima-os-cliente">{{ o.clienteNome }}</span>
-                        <span class="status-badge status-{{ o.status.toLowerCase().replace(/\s+/g, '-') }}">{{ o.status }}</span>
+                        <span class="status-badge" [class]="'status-badge status-' + o.status.toLowerCase().replace(/\s+/g, '-')">{{ o.status }}</span>
                       </div>
                       <div class="ultima-os-bottom">
                         <span>{{ o.aparelho }}</span>
@@ -363,8 +352,8 @@ Chart.register(...registerables);
                       <td>{{ o.clienteNome }}</td>
                       <td>{{ o.dataEntrada }}</td>
                       <td>R$ {{ (o.valorServico ?? 0).toFixed(2) }}</td>
-                      <td>R$ {{ (o.valorPecas ?? 0).toFixed(2) }}</td>
-                      <td><strong>R$ {{ (o.valorTotal ?? 0).toFixed(2) }}</strong></td>
+                      <td>R$ {{ o.valorPecas.toFixed(2) }}</td>
+                      <td><strong>R$ {{ o.valorTotal.toFixed(2) }}</strong></td>
                       <td><span class="status-badge" [class]="statusClass(o.status)">{{ o.status }}</span></td>
                     </tr>
                   }
@@ -394,11 +383,12 @@ Chart.register(...registerables);
 
     .dash-header {
       position: sticky; top: 0; z-index: var(--z-sticky);
-      background: var(--color-white);
+      background: var(--header-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
       box-shadow: var(--shadow-sm);
+      transition: background var(--transition-base), border-color var(--transition-base);
     }
     .dash-header-inner { max-width: 1280px; margin: 0 auto; padding: 0 var(--space-6); height: 72px; display: flex; align-items: center; justify-content: space-between; }
     .dash-logo { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); text-decoration: none; }
@@ -415,6 +405,13 @@ Chart.register(...registerables);
       color: var(--color-text-tertiary); cursor: pointer; transition: all var(--transition-fast);
     }
     .dash-logout:hover { background: var(--color-error-light); color: var(--color-error); border-color: var(--color-error-light); }
+    .dash-theme {
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      background: var(--color-gray-100); border: 1px solid var(--color-gray-200);
+      color: var(--color-text-secondary); cursor: pointer; transition: all var(--transition-fast);
+    }
+    .dash-theme:hover { background: var(--color-gray-200); color: var(--color-primary); border-color: var(--color-primary-light); }
 
     .gerente-tabs {
       display: flex; gap: 0; max-width: 1280px; margin: 0 auto; padding: 0 var(--space-6);
@@ -429,29 +426,54 @@ Chart.register(...registerables);
       white-space: nowrap; border-bottom: 2px solid transparent; transition: all var(--transition-fast);
     }
     .gerente-tab:hover { color: var(--color-text-primary); background: var(--color-gray-100); }
-    .gerente-tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+    .gerente-tab.active {
+      color: var(--color-primary); border-bottom-color: var(--color-primary);
+      background: var(--color-primary-light); font-weight: var(--font-weight-semibold);
+    }
     .gerente-tab svg { flex-shrink: 0; }
 
     .dash-main { max-width: 1280px; margin: 0 auto; padding: var(--space-6) var(--space-6); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-bottom: var(--space-6); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3); margin-bottom: var(--space-6); }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 700px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 450px) { .kpi-grid { grid-template-columns: 1fr; } }
     .kpi-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      display: flex; align-items: center; gap: var(--space-3);
+      background: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: var(--radius-lg); padding: var(--space-4);
       box-shadow: var(--card-shadow);
+      transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
     }
-    .kpi-label { font-size: var(--font-size-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: var(--space-2); }
-    .kpi-value { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--card-hover-shadow); border-color: var(--kpi-accent, var(--color-primary-light)); }
+    .kpi-icon {
+      width: 38px; height: 38px; border-radius: var(--radius-md); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--kpi-accent-bg, var(--color-primary-light));
+      color: var(--kpi-accent, var(--color-primary));
+    }
+    .kpi-body { min-width: 0; }
+    .kpi-label { font-size: var(--font-size-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-value { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* Tons semânticos por KPI */
+    .tone-primary .kpi-icon { --kpi-accent: var(--color-primary); --kpi-accent-bg: var(--color-primary-light); }
+    .tone-secondary .kpi-icon { --kpi-accent: var(--color-secondary); --kpi-accent-bg: var(--color-secondary-light); }
+    .tone-success .kpi-icon { --kpi-accent: var(--color-success); --kpi-accent-bg: var(--color-success-light); }
+    .tone-info .kpi-icon { --kpi-accent: var(--color-info); --kpi-accent-bg: var(--color-info-light); }
+    .tone-warning .kpi-icon { --kpi-accent: var(--color-warning-text); --kpi-accent-bg: var(--color-warning-light); }
+    .tone-error .kpi-icon { --kpi-accent: var(--color-error); --kpi-accent-bg: var(--color-error-light); }
+    .tone-neutral .kpi-icon { --kpi-accent: var(--color-text-secondary); --kpi-accent-bg: var(--color-gray-100); }
+    .kpi-skeleton { gap: var(--space-3); }
 
     .dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-4); }
     @media (max-width: 700px) { .dash-row { grid-template-columns: 1fr; } }
 
     .alert-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--card-shadow);
+      transition: box-shadow var(--transition-base), transform var(--transition-base);
     }
+    .alert-card:hover { box-shadow: var(--card-hover-shadow); transform: translateY(-1px); }
     .alert-urgent { border-left: 3px solid var(--color-error); }
     .alert-estoque { border-left: 3px solid var(--color-warning); }
     .alert-header {
@@ -473,10 +495,12 @@ Chart.register(...registerables);
 
     .ultimas-os { display: flex; flex-direction: column; gap: var(--space-2); }
     .ultima-os-item {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: var(--radius-md); padding: var(--space-3); border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
+      transition: transform var(--transition-base), box-shadow var(--transition-base);
     }
+    .ultima-os-item:hover { transform: translateX(2px); box-shadow: var(--card-hover-shadow); }
     .ultima-os-top { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-1); flex-wrap: wrap; }
     .ultima-os-id { font-weight: var(--font-weight-bold); font-size: var(--font-size-xs); color: var(--color-text-tertiary); }
     .ultima-os-cliente { font-weight: var(--font-weight-medium); font-size: var(--font-size-sm); color: var(--color-text-primary); }
@@ -499,7 +523,7 @@ Chart.register(...registerables);
     tfoot td { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); border-top: 2px solid var(--color-primary); }
 
     .calc-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--card-border);
       border-radius: var(--radius-lg); padding: var(--space-6); border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
     }
@@ -531,6 +555,45 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
   kpi = { faturamentoTotal: 0, ordensFechadas: 0, ticketMedio: 0, totalFuncionarios: 0, totalClientes: 0, ordensAbertas: 0, taxaConversao: 0, faturamentoMes: 0, valorEmAberto: 0, chamadosAbertos: 0, estoqueBaixo: 0 };
   performanceTecnicos: { id: number; nome: string; total: number; concluidas: number; andamento: number; faturamento: number }[] = [];
 
+  /** Paleta de status única — gráficos, barras e bordas usam as mesmas cores. */
+  private readonly statusColors: Record<string, string> = {
+    'Na Fila': '#8e8e93',
+    'Em Análise': '#ff9f0a',
+    'Orçamento Aprovado': '#0a84ff',
+    'Pronto': '#30d158',
+    'Entregue': '#5e5ce6'
+  };
+
+  corStatus(status: string): string {
+    return this.statusColors[status] || '#8e8e93';
+  }
+
+  /** Cards de KPI com ícone e tom semântico. */
+  kpiCards: { label: string; value: string; tone: string; alert?: boolean; icon: SafeHtml }[] = [];
+
+  private kpiIcon(paths: string): SafeHtml {
+    // SVGs estáticos definidos no próprio componente (sem input do usuário) — seguros para bypass.
+    const svg = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+    return this.sanitizer.bypassSecurityTrustHtml(svg);
+  }
+
+  private montarKpiCards() {
+    const fmt = (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    this.kpiCards = [
+      { label: 'Faturamento Total', value: fmt(this.kpi.faturamentoTotal), tone: 'primary', icon: this.kpiIcon('<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>') },
+      { label: 'Ticket Médio', value: fmt(this.kpi.ticketMedio), tone: 'secondary', icon: this.kpiIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>') },
+      { label: 'OS Concluídas', value: String(this.kpi.ordensFechadas), tone: 'success', icon: this.kpiIcon('<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>') },
+      { label: 'Taxa de Conversão', value: this.kpi.taxaConversao + '%', tone: 'info', icon: this.kpiIcon('<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>') },
+      { label: 'Faturamento do Mês', value: fmt(this.kpi.faturamentoMes), tone: 'primary', icon: this.kpiIcon('<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>') },
+      { label: 'Valor em Aberto', value: fmt(this.kpi.valorEmAberto), tone: 'warning', icon: this.kpiIcon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>') },
+      { label: 'OS em Aberto', value: String(this.kpi.ordensAbertas), tone: 'info', icon: this.kpiIcon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>') },
+      { label: 'Equipe', value: String(this.kpi.totalFuncionarios), tone: 'neutral', icon: this.kpiIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>') },
+      { label: 'Clientes', value: String(this.kpi.totalClientes), tone: 'neutral', icon: this.kpiIcon('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>') },
+      { label: 'Chamados Abertos', value: String(this.kpi.chamadosAbertos), tone: 'warning', alert: true, icon: this.kpiIcon('<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>') },
+      { label: 'Estoque Baixo', value: String(this.kpi.estoqueBaixo), tone: 'error', alert: true, icon: this.kpiIcon('<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>') }
+    ];
+  }
+
   statusCounts: { label: string; count: number; color: string }[] = [];
   ultimasOS: OrdemServico[] = [];
   ordensUrgentes: OrdemServico[] = [];
@@ -551,8 +614,16 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
     private chamadosService: ChamadosService,
     private router: Router,
     public auth: AuthService,
+    public theme: ThemeService,
+    private sanitizer: DomSanitizer,
     private cdr: ChangeDetectorRef
   ) {}
+
+  alternarTema() {
+    this.theme.alternarTema();
+    // Re-renderiza gráficos com as cores do novo tema
+    if (!this.loading) this.renderGraficos();
+  }
 
   ngOnInit() {
     this.carregarDados();
@@ -605,6 +676,7 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
 
     this.kpi.chamadosAbertos = this.chamados.filter(c => c.status !== 'Resolvido' && c.status !== 'Fechado').length;
     this.kpi.estoqueBaixo = this.estoque.filter(e => (e.quantidade ?? 0) <= (e.estoqueMinimo ?? 0)).length;
+    this.montarKpiCards();
 
     this.performanceTecnicos = this.funcionarios.map(f => {
       const ordensDoTecnico = this.ordens.filter(o => o.tecnicoId === f.id);
@@ -618,10 +690,9 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
       };
     });
 
-    const cores: Record<string, string> = { 'Na Fila': '#6b7280', 'Em Análise': '#f59e0b', 'Orçamento Aprovado': '#3b82f6', 'Pronto': '#22c55e', 'Entregue': '#8b5cf6' };
     const contagem: Record<string, number> = {};
     for (const o of this.ordens) contagem[o.status] = (contagem[o.status] || 0) + 1;
-    this.statusCounts = Object.entries(contagem).map(([label, count]) => ({ label, count, color: cores[label] || '#6b7280' }));
+    this.statusCounts = Object.entries(contagem).map(([label, count]) => ({ label, count, color: this.corStatus(label) }));
 
     this.ultimasOS = [...this.ordens].sort((a, b) => (b.dataEntrada || '').localeCompare(a.dataEntrada || '')).slice(0, 5);
 
@@ -631,19 +702,67 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
   }
 
   private renderGraficos() {
-    // Pizza: OS por status
+    // Cores temáticas lidas dos tokens no momento da renderização
+    const css = getComputedStyle(document.documentElement);
+    const token = (nome: string, fallback: string) => (css.getPropertyValue(nome) || '').trim() || fallback;
+    const corTexto = token('--color-text-secondary', '#8e8e93');
+    const corBorda = token('--color-surface-border', '#e5e5ea');
+    const corSuperficie = token('--color-surface', '#ffffff');
+    const corPrimary = token('--color-primary', '#0a84ff');
+    const corPrimaryHover = token('--color-primary-hover', '#0066cc');
+    Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif";
+
+    // Doughnut: OS por status (mesma paleta das barras de distribuição)
     const contagem: Record<string, number> = {};
     for (const o of this.ordens) contagem[o.status] = (contagem[o.status] || 0) + 1;
     const labels = Object.keys(contagem);
     const dados = Object.values(contagem);
-    const cores = ['#6b7280', '#f59e0b', '#3b82f6', '#22c55e', '#8b5cf6', '#ec4899'];
+    const cores = labels.map(l => this.corStatus(l));
+    const totalOS = dados.reduce((s, v) => s + v, 0);
 
     if (this.graficoPizzaRef?.nativeElement) {
       if (this.graficoPizza) this.graficoPizza.destroy();
       this.graficoPizza = new Chart(this.graficoPizzaRef.nativeElement, {
-        type: 'pie',
-        data: { labels, datasets: [{ data: dados, backgroundColor: cores.slice(0, labels.length) }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: dados,
+            backgroundColor: cores,
+            borderColor: corSuperficie,
+            borderWidth: 2,
+            hoverOffset: 8,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, boxHeight: 8, padding: 14, color: corTexto }
+            },
+            tooltip: {
+              backgroundColor: corSuperficie,
+              titleColor: token('--color-text-primary', '#1c1c1e'),
+              bodyColor: corTexto,
+              borderColor: corBorda,
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 8,
+              displayColors: true,
+              callbacks: {
+                label: (ctx: any) => {
+                  const total = totalOS || 1;
+                  const pct = Math.round((ctx.parsed / total) * 100);
+                  return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
       });
     }
 
@@ -653,20 +772,60 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
     const hoje = new Date();
     for (let i = 5; i >= 0; i--) {
       const m = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
-      const chave = m.toISOString().slice(0, 7);
+      const chave = `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`;
       meses.push(chave);
       const total = this.ordens
         .filter(o => o.dataEntrada?.startsWith(chave) && (o.status === 'Pronto' || o.status === 'Entregue'))
         .reduce((s, o) => s + (o.valorTotal ?? 0), 0);
       valores.push(total);
     }
+    const nomesMeses = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    const labelsMes = meses.map(chave => nomesMeses[Number(chave.slice(5)) - 1]);
 
     if (this.graficoBarrasRef?.nativeElement) {
       if (this.graficoBarras) this.graficoBarras.destroy();
       this.graficoBarras = new Chart(this.graficoBarrasRef.nativeElement, {
         type: 'bar',
-        data: { labels, datasets: [{ label: 'Faturamento (R$)', data: valores, backgroundColor: '#06b6d4' }] },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+        data: {
+          labels: labelsMes,
+          datasets: [{
+            label: 'Faturamento (R$)',
+            data: valores,
+            backgroundColor: corPrimary,
+            hoverBackgroundColor: corPrimaryHover,
+            borderRadius: 6,
+            borderSkipped: false,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: corSuperficie,
+              titleColor: token('--color-text-primary', '#1c1c1e'),
+              bodyColor: corTexto,
+              borderColor: corBorda,
+              borderWidth: 1,
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx: any) => ' R$ ' + Number(ctx.parsed.y).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, border: { color: corBorda }, ticks: { color: corTexto } },
+            y: {
+              beginAtZero: true,
+              grid: { color: corBorda, drawTicks: false },
+              border: { display: false },
+              ticks: { color: corTexto, padding: 6, callback: (v: any) => 'R$ ' + Number(v).toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }) }
+            }
+          }
+        }
       });
     }
   }

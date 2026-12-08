@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -102,7 +102,7 @@ public class AuthController {
         tentativas.remove(chave);
 
         Funcionario funcionario = funcionarioRepository.findByEmailAndAtivoTrue(request.email())
-            .orElseThrow(() -> new AuthenticationException("Funcionário não encontrado"));
+            .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));
 
         SecurityContextHolder.getContext().setAuthentication(
             new UsernamePasswordAuthenticationToken(funcionario.getEmail(), null, Collections.emptyList())
@@ -140,7 +140,7 @@ public class AuthController {
 
         String email = jwtUtil.extractEmail(refreshToken);
         Funcionario funcionario = funcionarioRepository.findByEmailAndAtivoTrue(email)
-            .orElseThrow(() -> new AuthenticationException("Funcionário não encontrado"));
+            .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));
 
         tokenService.revogar(jti);
         Instant expiracaoRefresh = Instant.now().plusMillis(refreshExpirationMs);
@@ -178,7 +178,7 @@ public class AuthController {
     public ResponseEntity<FuncionarioDTO> me(Authentication authentication) {
         String email = authentication.getName();
         Funcionario funcionario = funcionarioRepository.findByEmailAndAtivoTrue(email)
-            .orElseThrow(() -> new AuthenticationException("Funcionário não encontrado"));
+            .orElseThrow(() -> new org.springframework.security.authentication.BadCredentialsException("Credenciais inválidas"));
         return ResponseEntity.ok(funcionarioMapper.toDto(funcionario));
     }
 }

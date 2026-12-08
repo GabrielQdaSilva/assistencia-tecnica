@@ -1,5 +1,7 @@
 package com.assistencia.tecnica.domain.enums;
 
+import com.fasterxml.jackson.annotation.JsonValue;
+
 public enum StatusOrdemServico {
     NA_FILA("Na Fila"),
     EM_ANALISE("Em Análise"),
@@ -15,6 +17,7 @@ public enum StatusOrdemServico {
         this.descricao = descricao;
     }
 
+    @JsonValue
     public String getDescricao() {
         return descricao;
     }

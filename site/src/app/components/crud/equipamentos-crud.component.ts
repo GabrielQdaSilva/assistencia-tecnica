@@ -197,7 +197,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     :host { display: flex; flex-direction: column; gap: var(--space-5); }
     .crud-bar { display: flex; gap: var(--space-2); }
     .form-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
@@ -206,7 +206,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
     .form-actions { display: flex; gap: var(--space-3); }
     .consult-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
@@ -234,7 +234,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     }
     .consult-item:first-child { border-top: none; }
     .table-wrapper {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); overflow-x: auto;
       box-shadow: var(--card-shadow);
     }
@@ -253,7 +253,7 @@ import { ConfirmDialogComponent } from '../confirm-dialog/confirm-dialog.compone
     td.actions .btn-sm + .btn-sm { margin-left: var(--space-2); }
     .empty { padding: var(--space-8); text-align: center; color: var(--color-text-tertiary); }
     .inp {
-      background: var(--color-white); border: 1px solid var(--color-gray-300);
+      background: var(--card-bg); border: 1px solid var(--color-gray-300);
       border-radius: var(--radius-md); padding: var(--space-3);
       color: var(--color-text-primary); font-size: var(--font-size-sm);
       outline: none; transition: all var(--transition-fast); width: 100%;

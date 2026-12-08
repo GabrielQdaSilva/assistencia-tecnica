@@ -7,7 +7,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class FuncionarioMapper {
 
-    public FuncionarioDTO toDto(Funcionario funcionario) {
+    public static FuncionarioDTO toDto(Funcionario funcionario) {
         return new FuncionarioDTO(
             funcionario.getId(),
             funcionario.getNome(),

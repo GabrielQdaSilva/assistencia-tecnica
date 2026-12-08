@@ -3,6 +3,7 @@ package com.assistencia.tecnica.application.mapper;
 import com.assistencia.tecnica.application.dto.request.OrdemCriarRequest;
 import com.assistencia.tecnica.application.dto.request.OrdemAtualizarRequest;
 import com.assistencia.tecnica.application.dto.response.OrdemDTO;
+import com.assistencia.tecnica.domain.enums.Prioridade;
 import com.assistencia.tecnica.domain.enums.StatusOrdemServico;
 import com.assistencia.tecnica.domain.model.OrdemServico;
 import java.math.BigDecimal;
@@ -23,6 +24,7 @@ public final class OrdemMapper {
         ordem.calcularValorTotal();
         ordem.setObservacoes(request.observacoes());
         ordem.setStatus(StatusOrdemServico.NA_FILA);
+        ordem.setPrioridade(request.prioridade() != null ? Prioridade.fromString(request.prioridade()) : Prioridade.NORMAL);
         return ordem;
     }
 
@@ -38,6 +40,7 @@ public final class OrdemMapper {
             entity.calcularValorTotal();
         }
         if (request.observacoes() != null) entity.setObservacoes(request.observacoes());
+        if (request.prioridade() != null) entity.setPrioridade(Prioridade.fromString(request.prioridade()));
     }
 
     public static OrdemDTO toDto(OrdemServico ordem) {
@@ -63,6 +66,8 @@ public final class OrdemMapper {
             ordem.getValorTotal(),
             ordem.getStatus(),
             ordem.getStatus() != null ? ordem.getStatus().getDescricao() : null,
+            ordem.getPrioridade(),
+            ordem.getCriadoEm(),
             ordem.getGarantiaInicio(),
             ordem.getGarantiaFim(),
             ordem.getObservacoes(),

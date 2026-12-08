@@ -51,7 +51,7 @@ import { AuthService } from '../../core/services/auth.service';
   `,
   styles: [`
     .auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: var(--color-gray-50); }
-    .auth-card { background: var(--color-white); border: 1px solid var(--color-surface-border); border-radius: var(--radius-xl); padding: var(--space-6) var(--space-5); box-shadow: var(--shadow-xl); width: 100%; max-width: 440px; }
+    .auth-card { background: var(--card-bg); border: 1px solid var(--color-surface-border); border-radius: var(--radius-xl); padding: var(--space-6) var(--space-5); box-shadow: var(--shadow-xl); width: 100%; max-width: 440px; }
     .auth-header { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
     .auth-back { font-size: var(--font-size-sm); color: var(--color-text-tertiary); text-decoration: none; }
     .auth-back:hover { color: var(--color-primary); }
@@ -63,7 +63,7 @@ import { AuthService } from '../../core/services/auth.service';
     .auth-form { display: flex; flex-direction: column; gap: var(--space-3); }
     .field { display: flex; flex-direction: column; gap: var(--space-1); }
     .field label { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; }
-    .field input { background: var(--color-white); border: 1px solid var(--color-gray-300); border-radius: var(--radius-md); padding: var(--space-3); color: var(--color-text-primary); font-size: var(--font-size-sm); outline: none; transition: all var(--transition-fast); width: 100%; }
+    .field input { background: var(--card-bg); border: 1px solid var(--color-gray-300); border-radius: var(--radius-md); padding: var(--space-3); color: var(--color-text-primary); font-size: var(--font-size-sm); outline: none; transition: all var(--transition-fast); width: 100%; }
     .field input:focus { border-color: var(--color-primary); box-shadow: var(--focus-ring); background-color: var(--color-gray-50); }
     .btn-primary { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: var(--space-3) var(--space-6); background: var(--color-primary); color: #fff; border: none; border-radius: var(--radius-lg); font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); cursor: pointer; transition: all var(--transition-base); font-family: inherit; }
     .btn-primary:hover { transform: translateY(-1px); }

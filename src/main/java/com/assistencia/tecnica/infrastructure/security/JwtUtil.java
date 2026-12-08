@@ -54,7 +54,7 @@ public class JwtUtil {
     private String buildToken(Funcionario funcionario, String tipo, long expirationMs, String jti) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
-        Jwts.Builder builder = Jwts.builder()
+        io.jsonwebtoken.JwtBuilder builder = Jwts.builder()
             .subject(funcionario.getEmail())
             .claim("id", funcionario.getId())
             .claim("nome", funcionario.getNome())
@@ -108,5 +108,4 @@ public class JwtUtil {
         }
         return resolver.apply(claims);
     }
-}
 }

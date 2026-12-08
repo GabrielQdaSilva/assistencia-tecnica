@@ -47,6 +47,9 @@ public class Chamado extends Auditable {
     @Column(name = "data")
     private Instant data = Instant.now();
 
+    @Column(name = "ativo")
+    private Boolean ativo = true;
+
     public Chamado() {}
 
     public Long getId() { return id; }
@@ -65,6 +68,8 @@ public class Chamado extends Auditable {
     public void setObservacoes(String observacoes) { this.observacoes = observacoes; }
     public Instant getData() { return data; }
     public void setData(Instant data) { this.data = data; }
+    public Boolean getAtivo() { return ativo; }
+    public void setAtivo(Boolean ativo) { this.ativo = ativo; }
 
     @Override
     public boolean equals(Object o) {

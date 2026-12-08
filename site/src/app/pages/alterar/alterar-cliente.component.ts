@@ -43,7 +43,7 @@ import { Cliente } from '../../core/types/api';
     h2 { color: var(--color-text-primary); font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); margin-bottom: var(--space-4); }
     .field { margin-bottom: var(--space-3); }
     .field label { display: block; margin-bottom: var(--space-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-tertiary); }
-    .field input { width: 100%; padding: var(--space-3); font-size: var(--font-size-sm); border: 1px solid var(--color-gray-300); border-radius: var(--radius-md); background: var(--color-white); color: var(--color-text-primary); transition: all var(--transition-fast); }
+    .field input { width: 100%; padding: var(--space-3); font-size: var(--font-size-sm); border: 1px solid var(--color-gray-300); border-radius: var(--radius-md); background: var(--card-bg); color: var(--color-text-primary); transition: all var(--transition-fast); }
     .field input::placeholder { color: var(--color-text-tertiary); opacity: 0.6; }
     .field input:focus { border-color: var(--color-primary); outline: none; box-shadow: var(--focus-ring); background-color: var(--color-gray-50); }
     .btn-block { width: 100%; justify-content: center; padding: var(--space-3); margin-top: var(--space-2); font-size: var(--font-size-sm); }

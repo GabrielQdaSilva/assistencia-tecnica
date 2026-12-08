@@ -197,7 +197,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     `.tecnico-page { min-height: 100vh; background: var(--color-gray-50); }
     .tecnico-header {
       position: sticky; top: 0; z-index: var(--z-sticky);
-      background: var(--color-white);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
@@ -221,7 +221,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .tecnico-welcome p { color: var(--color-text-tertiary); font-size: var(--font-size-sm); }
     .tecnico-tabs {
       display: flex; gap: 0; margin-bottom: var(--space-4);
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); padding: var(--space-1); box-shadow: var(--card-shadow);
     }
     .tecnico-tab {
@@ -234,7 +234,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .tecnico-tab.active { color: #fff; background: var(--color-primary); }
     .tecnico-tab svg { flex-shrink: 0; }
     .section-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--card-shadow);
     }
     .section-card h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
@@ -255,7 +255,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .stat-label { font-size: var(--font-size-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.05em; }
     .empty-state { text-align: center; padding: var(--space-8); color: var(--color-text-tertiary); }
     .table-wrapper {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); overflow-x: auto; box-shadow: var(--card-shadow);
     }
     table { width: 100%; border-collapse: collapse; min-width: 700px; }
@@ -277,7 +277,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .field-error { font-size: var(--font-size-xs); color: var(--color-error); margin-top: var(--space-1); display: block; }
     .field-required { color: var(--color-error); margin-left: var(--space-1); }
     .inp {
-      background: var(--color-white); border: 1px solid var(--color-gray-300);
+      background: var(--card-bg); border: 1px solid var(--color-gray-300);
       border-radius: var(--radius-md); padding: var(--space-3); color: var(--color-text-primary);
       font-size: var(--font-size-sm); outline: none; transition: all var(--transition-fast); width: 100%;
     }
@@ -429,7 +429,7 @@ export class MinhaContaTecnicoComponent implements OnInit, OnDestroy {
     const e = (v: unknown) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     w.document.write([
       '<html><head><title>OS #', e(o.id), ' - Prime Assistência</title>',
-      '<style>body{font-family:Courier New,monospace;font-size:12px;padding:20px;color:#000;background:#fff}h1{font-size:18px;text-align:center;margin-bottom:4px}h2{font-size:13px;text-align:center;color:#555;margin-bottom:20px;font-weight:normal}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:11px}th{background:#f0f0f0;font-weight:700}</style></head><body>',
+      '<style>body{font-family:Courier New,monospace;font-size:12px;padding:20px;color:#000;background: var(--card-bg)}h1{font-size:18px;text-align:center;margin-bottom:4px}h2{font-size:13px;text-align:center;color:#555;margin-bottom:20px;font-weight:normal}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;font-size:11px}th{background: var(--color-gray-100);font-weight:700}</style></head><body>',
       '<h1>Prime Assistência</h1><h2>Ordem de Serviço #', e(o.id), '</h2>',
       '<table><tr><th>Cliente</th><td>', e(o.clienteNome), '</td></tr>',
       '<tr><th>Aparelho</th><td>', e(o.aparelho), '</td></tr>',

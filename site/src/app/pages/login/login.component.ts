@@ -132,13 +132,18 @@ import { AuthService } from '../../core/services/auth.service';
       padding: var(--space-6);
     }
     .login-card {
-      background: var(--color-white);
+      background: var(--card-bg);
       backdrop-filter: blur(24px);
       -webkit-backdrop-filter: blur(24px);
-      border: 1px solid var(--color-gray-200);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-2xl);
       padding: var(--space-10) var(--space-8);
-      box-shadow: var(--shadow-xl);
+      box-shadow: var(--shadow-2xl);
+      animation: card-in var(--transition-slow) cubic-bezier(0.34, 1.3, 0.64, 1) both;
+    }
+    @keyframes card-in {
+      from { opacity: 0; transform: translateY(18px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
     .login-header { text-align: center; margin-bottom: var(--space-6); }
     .login-brand {
@@ -230,8 +235,8 @@ import { AuthService } from '../../core/services/auth.service';
       display: flex;
       align-items: center;
       gap: var(--space-3);
-      background: var(--color-gray-50);
-      border: 1px solid var(--color-gray-300);
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
       border-radius: var(--radius-md);
       padding: 0 var(--space-3);
       transition: all var(--transition-fast);
@@ -239,7 +244,7 @@ import { AuthService } from '../../core/services/auth.service';
     .field-input:focus-within {
       border-color: var(--color-primary);
       box-shadow: var(--focus-ring);
-      background: var(--color-white);
+      background: var(--card-bg);
     }
     .field-input svg { color: var(--color-text-tertiary); flex-shrink: 0; }
     .field-input input {

@@ -17,6 +17,7 @@ public record OrdemAtualizarRequest(
     BigDecimal valorMaoObra,
     String observacoes,
     String status,
+    String prioridade,
     @NotNull(message = "Versão é obrigatória para controle de concorrência")
     @Positive(message = "Versão deve ser positiva")
     Long versao

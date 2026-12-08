@@ -1,10 +1,13 @@
 package com.assistencia.tecnica.application.controller;
 
+import com.assistencia.tecnica.application.dto.request.FuncionarioAtualizarRequest;
 import com.assistencia.tecnica.application.dto.request.FuncionarioCriarRequest;
 import com.assistencia.tecnica.application.dto.response.FuncionarioDTO;
+import com.assistencia.tecnica.domain.enums.Cargo;
 import com.assistencia.tecnica.domain.model.Funcionario;
 import com.assistencia.tecnica.domain.repository.FuncionarioRepository;
 import com.assistencia.tecnica.application.mapper.FuncionarioMapper;
+import com.assistencia.tecnica.domain.service.TokenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -29,10 +32,14 @@ public class FuncionarioController {
 
     private final FuncionarioRepository repository;
     private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
 
-    public FuncionarioController(FuncionarioRepository repository, PasswordEncoder passwordEncoder) {
+    public FuncionarioController(FuncionarioRepository repository,
+                                   PasswordEncoder passwordEncoder,
+                                   TokenService tokenService) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
+        this.tokenService = tokenService;
     }
 
     @GetMapping
@@ -68,13 +75,58 @@ public class FuncionarioController {
     public FuncionarioDTO criar(@Valid @RequestBody FuncionarioCriarRequest request) {
         Funcionario f = new Funcionario();
         f.setNome(request.nome());
-        f.setCargo(request.cargo());
+        f.setCargo(Cargo.valueOf(request.cargo().trim().toUpperCase()));
         f.setTelefone(request.telefone());
         f.setEmail(request.email());
         f.setSalario(request.salario());
         f.setSenhaHash(passwordEncoder.encode(request.senha()));
         f.setAtivo(true);
         return FuncionarioMapper.toDto(repository.save(f));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('GERENTE')")
+    @Operation(summary = "Atualizar funcionário", description = "Apenas gerentes. Revoga refresh tokens se alterar senha ou rebaixar cargo para segurança.")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "Funcionário atualizado"),
+        @ApiResponse(responseCode = "403", description = "Acesso negado"),
+        @ApiResponse(responseCode = "404", description = "Funcionário não encontrado")
+    })
+    public FuncionarioDTO atualizar(@PathVariable Long id,
+                                     @Valid @RequestBody FuncionarioAtualizarRequest request) {
+        Funcionario f = repository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Funcionário não encontrado"));
+
+        boolean precisaInvalidarTokens = false;
+
+        // Atualiza campos básicos
+        f.setNome(request.nome());
+        f.setTelefone(request.telefone());
+        f.setEmail(request.email());
+        f.setSalario(request.salario());
+
+        // Verifica mudança de cargo (se rebaixar, invalida tokens)
+        Cargo novoCargo = Cargo.valueOf(request.cargo().trim().toUpperCase());
+        Cargo antigoCargo = f.getCargo();
+        if (antigoCargo == Cargo.GERENTE && novoCargo != Cargo.GERENTE) {
+            precisaInvalidarTokens = true;
+        }
+        f.setCargo(novoCargo);
+
+        // Atualiza senha se fornecida
+        if (request.novaSenha() != null && !request.novaSenha().isBlank()) {
+            f.setSenhaHash(passwordEncoder.encode(request.novaSenha()));
+            precisaInvalidarTokens = true;
+        }
+
+        repository.save(f);
+
+        // Revoga refresh tokens para forçar novo login
+        if (precisaInvalidarTokens) {
+            tokenService.revogarTodosDoFuncionario(id);
+        }
+
+        return FuncionarioMapper.toDto(f);
     }
 
     @DeleteMapping("/{id}")

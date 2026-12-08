@@ -246,7 +246,7 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateCh
 
     .cliente-header {
       position: sticky; top: 0; z-index: var(--z-sticky);
-      background: var(--color-white);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
@@ -279,7 +279,7 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateCh
 
     .cliente-tabs {
       display: flex; gap: 0; margin-bottom: var(--space-4);
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); padding: var(--space-1); box-shadow: var(--card-shadow);
     }
     .cliente-tab {
@@ -293,7 +293,7 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateCh
     .cliente-tab svg { flex-shrink: 0; }
 
     .section-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--card-shadow);
     }
     .section-card h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
@@ -301,7 +301,7 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateCh
 
     .pedidos-grid { display: flex; flex-direction: column; gap: var(--space-3); }
     .pedido-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); padding: var(--space-4); transition: all var(--transition-fast);
       box-shadow: var(--card-shadow);
     }
@@ -369,13 +369,13 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateCh
     .chamado-form {
       display: flex; flex-direction: column; gap: var(--space-3);
       margin-bottom: var(--space-4); padding: var(--space-4);
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); box-shadow: var(--card-shadow);
     }
     .form-actions { display: flex; gap: var(--space-3); }
     .chamados-lista { display: flex; flex-direction: column; gap: var(--space-3); }
     .chamado-card {
-      padding: var(--space-3) var(--space-4); background: var(--color-white);
+      padding: var(--space-3) var(--space-4); background: var(--card-bg);
       border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-md); display: flex; flex-direction: column; gap: var(--space-2);
       box-shadow: var(--card-shadow);
@@ -402,7 +402,7 @@ import { OrdemServico, Mensagem, Chamado, ChamadoMensagem, Equipamento, CreateCh
 
     .conversa-thread {
       margin: -var(--space-1) 0 var(--space-1); padding: var(--space-4);
-      background: var(--color-white); border: 1px solid var(--color-surface-border); border-top: none;
+      background: var(--card-bg); border: 1px solid var(--color-surface-border); border-top: none;
       border-radius: 0 0 var(--radius-md) var(--radius-md);
       display: flex; flex-direction: column; gap: var(--space-3);
       box-shadow: var(--card-shadow);

@@ -190,10 +190,9 @@ import { ChamadosService } from '../../core/services/chamados.service';
               <button class="scope-btn" [class.active]="filtroCampo === 'status'" (click)="filtroCampo='status'; filtroValor=''; filtroDia=''; filtroMes=''; filtroAno=''; consultar()">Status</button>
               <button class="scope-btn" [class.active]="filtroCampo === 'dataEntrada'" (click)="filtroCampo='dataEntrada'; filtroValor=''; filtroDia=''; filtroMes=''; filtroAno=''; consultar()">Data</button>
             </div>
-            <ng-container *ngIf="filtroCampo !== 'dataEntrada'; else dataFiltro">
+            @if (filtroCampo !== 'dataEntrada') {
               <input [(ngModel)]="filtroValor" (input)="consultar()" placeholder="Buscar..." class="inp inp-sm"/>
-            </ng-container>
-            <ng-template #dataFiltro>
+            } @else {
               <div class="date-filtro">
                 <input (input)="onInputAno($event)" placeholder="yyyy" maxlength="4" class="inp inp-date" inputmode="numeric" pattern="\d*"/>
                 <span class="date-sep">-</span>
@@ -201,7 +200,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
                 <span class="date-sep">-</span>
                 <input (input)="onInputDia($event)" placeholder="dd" maxlength="2" class="inp inp-date" inputmode="numeric" pattern="\d*"/>
               </div>
-            </ng-template>
+            }
             <button class="btn-sec btn-sm-icon" (click)="exportarCSV()" aria-label="Exportar CSV">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             </button>
@@ -634,7 +633,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
 
     .dash-header {
       position: sticky; top: 0; z-index: var(--z-sticky);
-      background: var(--color-white);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
@@ -674,7 +673,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
     .stat-card {
       display: flex; align-items: center; gap: var(--space-3);
       padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg);
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       cursor: pointer; transition: all var(--transition-base);
     }
     .stat-card:hover { border-color: var(--color-primary); transform: translateY(-1px); box-shadow: var(--shadow-md); }
@@ -703,7 +702,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
     @media (max-width: 860px) { .dash-analytics-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 500px) { .dash-analytics-grid { grid-template-columns: 1fr; } }
     .analytics-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); padding: var(--space-4);
       box-shadow: var(--card-shadow);
     }
@@ -746,7 +745,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
     .inp-sm { max-width: 200px; }
 
     .form-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       border-left: 3px solid var(--color-primary);
       box-shadow: var(--card-shadow);
@@ -782,7 +781,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
     @media (max-width: 700px) { .kanban-board { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 450px) { .kanban-board { grid-template-columns: 1fr; } }
     .kanban-col {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); display: flex; flex-direction: column;
       max-height: 600px; box-shadow: var(--card-shadow);
     }
@@ -808,7 +807,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
       display: flex; flex-direction: column; gap: var(--space-2);
     }
     .kanban-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-md); padding: var(--space-3); cursor: pointer;
       transition: all var(--transition-base); display: flex; flex-direction: column; gap: var(--space-2);
       border-left: 3px solid transparent;
@@ -867,7 +866,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
     }
     .crud-tabs {
       display: flex; gap: 0; margin-bottom: var(--space-6);
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); padding: var(--space-1); overflow-x: auto;
       box-shadow: var(--card-shadow);
     }
@@ -881,7 +880,7 @@ import { ChamadosService } from '../../core/services/chamados.service';
     .crud-tab.active { color: #fff; background: var(--color-primary); }
     .crud-tab svg { flex-shrink: 0; }
     .crud-content {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       box-shadow: var(--card-shadow);
     }
@@ -1312,12 +1311,12 @@ export class AreaTecnicoComponent implements OnInit, OnDestroy {
     w.document.write([
       '<html><head><title>OS #', e(o.id), ' - Prime Assistência</title>',
       '<style>',
-      'body { font-family: \'Courier New\', monospace; font-size: 12px; padding: 20px; color: #000; background: #fff; }',
+      'body { font-family: \'Courier New\', monospace; font-size: 12px; padding: 20px; color: #000; background: var(--card-bg); }',
       'h1 { font-size: 18px; text-align: center; margin-bottom: 4px; }',
       'h2 { font-size: 13px; text-align: center; color: #555; margin-bottom: 20px; font-weight: normal; }',
       'table { width: 100%; border-collapse: collapse; margin: 12px 0; }',
       'th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; font-size: 11px; }',
-      'th { background: #f0f0f0; font-weight: 700; }',
+      'th { background: var(--color-gray-100); font-weight: 700; }',
       '.total { font-size: 14px; font-weight: 700; text-align: right; margin-top: 8px; }',
       '.footer { text-align: center; margin-top: 24px; font-size: 10px; color: #888; border-top: 1px dashed #ccc; padding-top: 12px; }',
       '</style></head><body>',

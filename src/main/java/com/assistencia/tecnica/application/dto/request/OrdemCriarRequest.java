@@ -42,7 +42,9 @@ public record OrdemCriarRequest(
     @DecimalMin(value = "0", message = "Valor de mão de obra não pode ser negativo")
     BigDecimal valorMaoObra,
 
-    String observacoes
+    String observacoes,
+
+    String prioridade
 ) {
     public OrdemCriarRequest {
         valorPecas = valorPecas == null ? BigDecimal.ZERO : valorPecas;

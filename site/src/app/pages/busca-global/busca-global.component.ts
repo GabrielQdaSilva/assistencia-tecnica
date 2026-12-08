@@ -98,7 +98,7 @@ import { AuthService } from '../../core/services/auth.service';
     .busca-page { min-height: 100vh; background: var(--color-gray-50); }
     .busca-header {
       position: sticky; top: 0; z-index: var(--z-sticky);
-      background: var(--color-white);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
@@ -125,7 +125,7 @@ import { AuthService } from '../../core/services/auth.service';
     .busca-lista { display: flex; flex-direction: column; gap: var(--space-2); }
     .busca-item {
       display: flex; align-items: center; justify-content: space-between;
-      padding: var(--space-3) var(--space-4); background: var(--color-white);
+      padding: var(--space-3) var(--space-4); background: var(--card-bg);
       border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg);
       text-decoration: none; transition: all var(--transition-base); cursor: pointer;
       box-shadow: var(--card-shadow);

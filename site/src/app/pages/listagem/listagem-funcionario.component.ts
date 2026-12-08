@@ -62,7 +62,7 @@ import { Funcionario } from '../../core/types/api';
   `,
   styles: [`
     .page-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6);
       box-shadow: var(--card-shadow);
     }

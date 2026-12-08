@@ -79,12 +79,13 @@ import { NotificacaoService } from '../../core/services/notificacao.service';
     .header {
       position: fixed; top: 0; left: 0; right: 0;
       height: 72px;
-      background: rgba(11,17,32,.85);
+      background: var(--header-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
       display: flex; align-items: center;
       z-index: var(--z-sticky);
+      transition: background var(--transition-base), border-color var(--transition-base);
     }
     .container {
       width: 100%; max-width: 1280px;
@@ -139,12 +140,13 @@ import { NotificacaoService } from '../../core/services/notificacao.service';
     .nav-login:hover { border-color: var(--color-primary); color: var(--color-primary) !important; }
 
     .notificacoes-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.3); z-index: var(--z-modal-backdrop);
+      position: fixed; inset: 0; background: var(--color-overlay); z-index: var(--z-modal-backdrop);
     }
     .notificacoes-panel {
       position: fixed; top: 72px; right: var(--space-4); width: 360px; max-height: 480px;
-      background: var(--color-white); border: 1px solid var(--color-surface-border); border-radius: var(--radius-lg);
+      background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg);
       box-shadow: var(--shadow-xl); z-index: var(--z-modal); display: flex; flex-direction: column;
+      animation: slide-down var(--transition-base) ease-out;
     }
     .notificacoes-header {
       display: flex; align-items: center; justify-content: space-between;

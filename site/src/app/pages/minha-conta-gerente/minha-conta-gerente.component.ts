@@ -217,7 +217,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .gerente-page { min-height: 100vh; background: var(--color-gray-50); }
     .gerente-header {
       position: sticky; top: 0; z-index: var(--z-sticky);
-      background: var(--color-white);
+      background: var(--card-bg);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--color-surface-border);
@@ -241,7 +241,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .gerente-welcome p { color: var(--color-text-tertiary); font-size: var(--font-size-sm); }
     .gerente-tabs {
       display: flex; gap: 0; margin-bottom: var(--space-4);
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); padding: var(--space-1); box-shadow: var(--card-shadow);
     }
     .gerente-tab {
@@ -254,7 +254,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .gerente-tab.active { color: #fff; background: var(--color-primary); }
     .gerente-tab svg { flex-shrink: 0; }
     .section-card {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-xl); padding: var(--space-6); box-shadow: var(--card-shadow);
     }
     .section-card h2 { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
@@ -275,7 +275,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .stat-label { font-size: var(--font-size-xs); color: var(--color-text-tertiary); font-weight: var(--font-weight-semibold); text-transform: uppercase; letter-spacing: 0.05em; }
     .operacao-alertas { margin-bottom: var(--space-4); }
     .table-wrapper {
-      background: var(--color-white); border: 1px solid var(--color-surface-border);
+      background: var(--card-bg); border: 1px solid var(--color-surface-border);
       border-radius: var(--radius-lg); overflow-x: auto; box-shadow: var(--card-shadow);
     }
     table { width: 100%; border-collapse: collapse; min-width: 700px; }
@@ -297,7 +297,7 @@ import { MaskTelPipe } from '../../core/pipes/mask.pipes';
     .field-error { font-size: var(--font-size-xs); color: var(--color-error); margin-top: var(--space-1); display: block; }
     .field-required { color: var(--color-error); margin-left: var(--space-1); }
     .inp {
-      background: var(--color-white); border: 1px solid var(--color-gray-300);
+      background: var(--card-bg); border: 1px solid var(--color-gray-300);
       border-radius: var(--radius-md); padding: var(--space-3); color: var(--color-text-primary);
       font-size: var(--font-size-sm); outline: none; transition: all var(--transition-fast); width: 100%;
     }

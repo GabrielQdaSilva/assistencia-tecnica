@@ -7,13 +7,13 @@ import com.assistencia.tecnica.domain.repository.ClienteRepository;
 import com.assistencia.tecnica.domain.repository.EquipamentoRepository;
 import com.assistencia.tecnica.domain.repository.OrdemServicoRepository;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -42,29 +42,41 @@ public class ChamadoController {
     @GetMapping
     @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Listar chamados", description = "Filtrar por status e/ou clienteId")
-    public List<Chamado> listar(
+    public ResponseEntity<List<Chamado>> listar(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Long clienteId) {
+        List<Chamado> chamados;
+        
         if (status != null && clienteId != null) {
-            return repository.findByStatusAndClienteId(status, clienteId);
+            chamados = repository.findByStatusAndClienteIdAndAtivoTrue(status, clienteId);
+        } else if (status != null) {
+            chamados = repository.findByStatusAndAtivoTrue(status);
+        } else if (clienteId != null) {
+            chamados = repository.findByClienteIdAndAtivoTrueOrderByDataDesc(clienteId);
+        } else {
+            chamados = repository.findByAtivoTrueOrderByDataDesc();
         }
-        if (status != null) {
-            return repository.findByStatus(status);
-        }
-        if (clienteId != null) {
-            return repository.findByClienteId(clienteId);
-        }
-        return repository.findAll();
+        
+        return ResponseEntity.ok(chamados);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
+    @Operation(summary = "Buscar chamado por ID")
+    public ResponseEntity<Chamado> buscarPorId(@PathVariable Long id) {
+        return repository.findByIdAndAtivoTrue(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
     @Operation(summary = "Criar chamado")
-    public Chamado criar(@Valid @RequestBody ChamadoCriarRequest request) {
+    public ResponseEntity<Chamado> criar(@Valid @RequestBody ChamadoCriarRequest request) {
         var cliente = clienteRepository.findById(request.clienteId())
-            .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+                .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
         var equipamento = equipamentoRepository.findById(request.equipamentoId())
-            .orElseThrow(() -> new RuntimeException("Equipamento não encontrado"));
+                .orElseThrow(() -> new RuntimeException("Equipamento não encontrado"));
         Chamado c = new Chamado();
         c.setCliente(cliente);
         c.setEquipamento(equipamento);
@@ -72,16 +84,42 @@ public class ChamadoController {
         c.setStatus(request.status() != null ? Chamado.StatusChamado.valueOf(request.status()) : Chamado.StatusChamado.ABERTO);
         c.setObservacoes(request.observacoes());
         c.setData(Instant.now());
-        return repository.save(c);
+        c.setAtivo(true);
+        Chamado salvo = repository.save(c);
+        return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('GERENTE', 'TECNICO', 'ATENDENTE')")
+    @Operation(summary = "Atualizar chamado")
+    public ResponseEntity<Chamado> atualizar(@PathVariable Long id, @Valid @RequestBody ChamadoCriarRequest request) {
+        return repository.findByIdAndAtivoTrue(id)
+                .map(chamado -> {
+                    var cliente = clienteRepository.findById(request.clienteId())
+                            .orElseThrow(() -> new RuntimeException("Cliente não encontrado"));
+                    var equipamento = equipamentoRepository.findById(request.equipamentoId())
+                            .orElseThrow(() -> new RuntimeException("Equipamento não encontrado"));
+                    chamado.setCliente(cliente);
+                    chamado.setEquipamento(equipamento);
+                    chamado.setDescricao(request.descricao());
+                    chamado.setStatus(request.status() != null ? Chamado.StatusChamado.valueOf(request.status()) : Chamado.StatusChamado.ABERTO);
+                    chamado.setObservacoes(request.observacoes());
+                    repository.save(chamado);
+                    return ResponseEntity.ok(chamado);
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('GERENTE')")
     @Operation(summary = "Excluir chamado (soft delete)", description = "Apenas gerentes")
-    public void excluir(@PathVariable Long id) {
-        Chamado c = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Chamado não encontrado"));
-        c.setDeletadoEm(Instant.now());
-        repository.save(c);
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        return repository.findByIdAndAtivoTrue(id)
+                .map(chamado -> {
+                    chamado.setAtivo(false);
+                    repository.save(chamado);
+                    return ResponseEntity.noContent().<Void>build();
+                })
+                .orElse(ResponseEntity.notFound().build());
     }
 }
