@@ -110,13 +110,26 @@ Principais variáveis:
 
 ## Roteiro de próximos passos
 
-- [ ] **Fase 2 — Modelo de dados:** Migration V7 para histórico de status da OS, trigger de baixa de estoque em `itens_ordem`, índices extras, seed idempotente; DER Mermaid no README
-- [ ] **Fase 3 — API:** Validações (CPF/CNPJ, email, telefone), erros padronizados, endpoints de relatório faltantes, contratos travados com Angular
-- [ ] **Fase 4 — Auth/Autorização:** Rate limit login, CORS por env, `.env.example` completo, JWT curto + refresh
-- [ ] **Fase 5 — Integração frontend:** Ajustar services/interceptors/guards para nova API
-- [ ] **Fase 6 — Features prioritárias:** Timeline de status, consulta pública por código, aceite de orçamento, PDF, anexos, e-mail via Mailpit
-- [ ] **Parte B — Redesign visual:** Tokens (teal #0F5C63, IBM Plex Sans/Mono), sidebar 232px, status colors, componentes acessíveis, telas (Painel, Kanban, Login, CRUDs, Detalhe OS)
-- [ ] **Testes & CI:** Unit/integration backend (Testcontainers), frontend (services, guards, e2e), GitHub Actions bloqueando merge
+- [x] **Fase 2 — Modelo de dados:** Migration V7 para histórico de status da OS, trigger de baixa de estoque em `itens_ordem`, índices extras, seed idempotente; DER Mermaid no README
+- [x] **Fase 3 — API:** Validações (CPF/CNPJ, email, telefone), erros padronizados, endpoints de relatório faltantes, contratos travados com Angular
+- [x] **Fase 4 — Auth/Autorização:** Rate limit login, CORS por env, `.env.example` completo, JWT curto + refresh
+- [x] **Fase 5 — Testes & Integração:** Smoke tests (auth, version conflict, pagination, Angular auth), Docker Compose full stack, README final
+
+## Testes automatizados
+
+```bash
+# Roda todos os testes (inclui smoke tests de integração)
+mvn test
+
+# Roda apenas smoke tests
+mvn test -Dtest=SmokeTests
+```
+
+**Smoke tests cobertos:**
+- Auth: login, rate limiting (5 tentativas = bloqueio 5 min), refresh token rotation, reuse detection, logout, /me
+- Ordens: paginação, filtros (prioridade, data), conflito de versão (optimistic lock)
+- Relatórios: /resumo, /baixo-estoque, /health
+- Validação: CPF/CNPJ, telefone BR
 
 ## Scripts disponíveis (raiz)
 
@@ -138,7 +151,8 @@ assistencia-tecnica/
 │   └── config/            # CORS, OpenAPI, Async, MethodSecurity
 ├── src/main/resources/
 │   ├── application.yml    # Configuração
-│   └── db/migration/      # Flyway migrations (V1..V6)
+│   └── db/migration/      # Flyway migrations (V1..V8)
+├── src/test/java/...      # Testes de integração (SmokeTests)
 ├── site/                  # Frontend Angular
 │   ├── src/app/core/      # Services, guards, interceptors, pipes, types
 │   ├── src/app/components/# UI components reutilizáveis
@@ -151,6 +165,169 @@ assistencia-tecnica/
 ├── .env.example           # Exemplo de variáveis de ambiente
 ├── dev.sh                 # Script de dev (backend + frontend)
 └── docs/                  # Documentação adicional (schema.sql, seed.sql)
+```
+
+## DER (Diagrama Entidade-Relacionamento)
+
+```mermaid
+erDiagram
+    FUNCIONARIOS ||--o{ ORDENS : tecnico
+    CLIENTES ||--o{ ORDENS : cliente
+    EQUIPAMENTOS ||--o{ ORDENS : equipamento
+    CLIENTES ||--o{ EQUIPAMENTOS : possui
+    ORDENS ||--o{ ITENS_ORDEM : contem
+    ESTOQUE ||--o{ ITENS_ORDEM : baixa
+    ORDENS ||--o{ HISTORICO_STATUS_OS : historico
+    FUNCIONARIOS ||--o{ HISTORICO_STATUS_OS : responsavel
+    ORDENS ||--o{ MENSAGENS : chat
+    CLIENTES ||--o{ CHAMADOS : solicitante
+    EQUIPAMENTOS ||--o{ CHAMADOS : equipamento
+    ORDENS ||--o{ CHAMADOS : origem
+    FUNCIONARIOS ||--o{ REFRESH_TOKENS : tokens
+
+    FUNCIONARIOS {
+        BIGINT id PK
+        VARCHAR nome
+        VARCHAR cargo
+        VARCHAR telefone
+        VARCHAR email UK
+        DECIMAL salario
+        VARCHAR senha_hash
+        BOOLEAN ativo
+        INTEGER tentativas_login
+        TIMESTAMP bloqueado_ate
+        TIMESTAMP criado_em
+        TIMESTAMP atualizado_em
+        TIMESTAMP deletado_em
+    }
+
+    CLIENTES {
+        BIGINT id PK
+        VARCHAR nome
+        VARCHAR email UK
+        VARCHAR telefone
+        VARCHAR cpf_cnpj UK
+        VARCHAR tipo
+        VARCHAR endereco
+        VARCHAR cep
+        VARCHAR cidade
+        VARCHAR estado
+        TEXT observacoes
+        BOOLEAN ativo
+        BOOLEAN consentimento_notificacao
+        TIMESTAMP criado_em
+        TIMESTAMP atualizado_em
+        TIMESTAMP deletado_em
+    }
+
+    EQUIPAMENTOS {
+        BIGINT id PK
+        BIGINT cliente_id FK
+        VARCHAR tipo
+        VARCHAR marca
+        VARCHAR modelo
+        VARCHAR numero_serie UK
+        TEXT defeito
+        TEXT observacoes
+        BOOLEAN ativo
+        TIMESTAMP criado_em
+        TIMESTAMP atualizado_em
+        TIMESTAMP deletado_em
+    }
+
+    ORDENS {
+        BIGINT id PK
+        BIGINT tecnico_id FK
+        BIGINT cliente_id FK
+        BIGINT equipamento_id FK
+        VARCHAR aparelho
+        VARCHAR tipo_aparelho
+        TEXT defeito
+        TEXT diagnostico
+        TEXT solucao
+        DECIMAL valor_pecas
+        DECIMAL valor_mao_obra
+        DECIMAL valor_total
+        VARCHAR status
+        VARCHAR prioridade
+        TIMESTAMP garantia_inicio
+        TIMESTAMP garantia_fim
+        TEXT observacoes
+        BIGINT versao
+        BOOLEAN ativo
+        TIMESTAMP criado_em
+        TIMESTAMP atualizado_em
+        TIMESTAMP deletado_em
+    }
+
+    ESTOQUE {
+        BIGINT id PK
+        VARCHAR nome
+        TEXT descricao
+        INTEGER quantidade
+        INTEGER estoque_minimo
+        DECIMAL valor_custo
+        DECIMAL valor_venda
+        VARCHAR categoria
+        VARCHAR fornecedor
+        VARCHAR localizacao
+        BOOLEAN ativo
+        TIMESTAMP criado_em
+        TIMESTAMP atualizado_em
+        TIMESTAMP deletado_em
+    }
+
+    ITENS_ORDEM {
+        BIGINT id PK
+        BIGINT ordem_id FK
+        BIGINT estoque_id FK
+        VARCHAR descricao
+        INTEGER quantidade
+        DECIMAL valor_unitario
+        DECIMAL valor_total
+    }
+
+    HISTORICO_STATUS_OS {
+        BIGINT id PK
+        BIGINT ordem_id FK
+        VARCHAR status_anterior
+        VARCHAR status_novo
+        BIGINT responsavel_id FK
+        TIMESTAMP alterado_em
+        TEXT observacao
+    }
+
+    MENSAGENS {
+        BIGINT id PK
+        BIGINT ordem_id FK
+        VARCHAR remetente
+        VARCHAR remetente_nome
+        TEXT texto
+        BOOLEAN lida
+        TIMESTAMP criado_em
+    }
+
+    CHAMADOS {
+        BIGINT id PK
+        BIGINT cliente_id FK
+        BIGINT equipamento_id FK
+        BIGINT ordem_id FK
+        TEXT descricao
+        VARCHAR status
+        TEXT observacoes
+        TIMESTAMP data
+        BOOLEAN ativo
+        TIMESTAMP criado_em
+        TIMESTAMP atualizado_em
+    }
+
+    REFRESH_TOKENS {
+        BIGINT id PK
+        VARCHAR jti UK
+        BIGINT funcionario_id FK
+        TIMESTAMP expires_at
+        TIMESTAMP revoked_at
+    }
 ```
 
 ## Licença
