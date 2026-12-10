@@ -1,130 +1,175 @@
 /* ==========================================================================
-   _tokens.scss - Variáveis SCSS baseadas nos design tokens
+   _tokens.scss - Variáveis SCSS com valores reais (compile-time)
    ========================================================================== */
 
 // Cores principais
-$color-primary: var(--color-primary);
-$color-primary-hover: var(--color-primary-hover);
-$color-primary-light: var(--color-primary-light);
-$color-primary-glow: var(--color-primary-glow);
+$color-primary: #0F5C63;
+$color-primary-hover: #0C4A50;
+$color-primary-active: #09383C;
+$color-primary-light: rgba(15, 92, 99, 0.08);
+$color-primary-glow: rgba(15, 92, 99, 0.25);
 
 // Cores secundárias
-$color-secondary: var(--color-secondary);
-$color-secondary-hover: var(--color-secondary-hover);
-$color-secondary-light: var(--color-secondary-light);
+$color-secondary: #146C73;
+$color-secondary-hover: #115A60;
+$color-secondary-light: rgba(20, 108, 115, 0.08);
 
 // Cores semânticas
-$color-success: var(--color-success);
-$color-success-light: var(--color-success-light);
-$color-success-bg: var(--color-success-bg);
+$color-success: #1E7D32;
+$color-success-light: rgba(30, 125, 50, 0.1);
+$color-success-bg: #E8F5E9;
 
-$color-warning: var(--color-warning);
-$color-warning-text: var(--color-warning-text);
-$color-warning-bg: var(--color-warning-bg);
+$color-warning: #E65100;
+$color-warning-text: #BF360C;
+$color-warning-light: rgba(230, 81, 0, 0.1);
+$color-warning-bg: #FFF3E0;
 
-$color-error: var(--color-error);
-$color-error-light: var(--color-error-light);
-$color-error-bg: var(--color-error-bg);
+$color-error: #C62828;
+$color-error-light: rgba(198, 40, 40, 0.1);
+$color-error-bg: #FBE9E7;
 
-$color-info: var(--color-info);
-$color-info-light: var(--color-info-light);
-$color-info-bg: var(--color-info-bg);
+$color-info: #0277BD;
+$color-info-light: rgba(2, 119, 189, 0.1);
+$color-info-bg: #E1F5FE;
 
-// Cores neutras
-$color-white: var(--color-white);
-$color-black: var(--color-black);
-$color-gray-50: var(--color-gray-50);
-$color-gray-100: var(--color-gray-100);
-$color-gray-200: var(--color-gray-200);
-$color-gray-300: var(--color-gray-300);
-$color-gray-400: var(--color-gray-400);
-$color-gray-500: var(--color-gray-500);
-$color-gray-600: var(--color-gray-600);
-$color-gray-700: var(--color-gray-700);
-$color-gray-800: var(--color-gray-800);
-$color-gray-900: var(--color-gray-900);
+// Cores neutras (Light)
+$color-white: #FFFFFF;
+$color-black: #000000;
+$color-gray-50: #FAFAFA;
+$color-gray-100: #F5F5F5;
+$color-gray-200: #EEEEEE;
+$color-gray-300: #E0E0E0;
+$color-gray-400: #BDBDBD;
+$color-gray-500: #9E9E9E;
+$color-gray-600: #757575;
+$color-gray-700: #616161;
+$color-gray-800: #424242;
+$color-gray-900: #212121;
 
 // Cores de superfície
-$color-surface: var(--color-surface);
-$color-surface-raised: var(--color-surface-raised);
-$color-surface-hover: var(--color-surface-hover);
-$color-surface-border: var(--color-surface-border);
+$color-surface: #F5F5F5;
+$color-surface-raised: #FFFFFF;
+$color-surface-hover: #EEEEEE;
+$color-surface-border: #E0E0E0;
 
 // Cores de texto
-$color-text-primary: var(--color-text-primary);
-$color-text-secondary: var(--color-text-secondary);
-$color-text-tertiary: var(--color-text-tertiary);
-$color-text-inverse: var(--color-text-inverse);
+$color-text-primary: #212121;
+$color-text-secondary: #424242;
+$color-text-tertiary: #757575;
+$color-text-inverse: #FFFFFF;
 
 // Z-index
-$z-dropdown: var(--z-dropdown);
-$z-sticky: var(--z-sticky);
-$z-fixed: var(--z-fixed);
-$z-modal-backdrop: var(--z-modal-backdrop);
-$z-modal: var(--z-modal);
-$z-popover: var(--z-popover);
-$z-toast: var(--z-toast);
+$z-dropdown: 80;
+$z-sticky: 90;
+$z-fixed: 85;
+$z-modal-backdrop: 500;
+$z-modal: 1000;
+$z-popover: 1100;
+$z-toast: 1200;
 
 // Spacing (rem)
-$space-0: var(--space-0);
-$space-1: var(--space-1);
-$space-2: var(--space-2);
-$space-3: var(--space-3);
-$space-4: var(--space-4);
-$space-5: var(--space-5);
-$space-6: var(--space-6);
-$space-8: var(--space-8);
-$space-10: var(--space-10);
-$space-12: var(--space-12);
-$space-16: var(--space-16);
-$space-20: var(--space-20);
-$space-24: var(--space-24);
+$space-0: 0;
+$space-1: 0.25rem;   // 4px
+$space-2: 0.5rem;    // 8px
+$space-3: 0.75rem;   // 12px
+$space-4: 1rem;      // 16px
+$space-5: 1.25rem;   // 20px
+$space-6: 1.5rem;    // 24px
+$space-8: 2rem;      // 32px
+$space-10: 2.5rem;   // 40px
+$space-12: 3rem;     // 48px
+$space-16: 4rem;     // 64px
+$space-20: 5rem;     // 80px
+$space-24: 6rem;     // 96px
 
 // Border radius
-$radius-sm: var(--radius-sm);
-$radius-md: var(--radius-md);
-$radius-lg: var(--radius-lg);
-$radius-xl: var(--radius-xl);
-$radius-2xl: var(--radius-2xl);
-$radius-full: var(--radius-full);
+$radius-sm: 0.25rem;   // 4px
+$radius-md: 0.5rem;    // 8px
+$radius-lg: 0.75rem;   // 12px
+$radius-xl: 1rem;      // 16px
+$radius-2xl: 1.5rem;   // 24px
+$radius-full: 9999px;
 
 // Font sizes
-$font-size-xs: var(--font-size-xs);
-$font-size-sm: var(--font-size-sm);
-$font-size-base: var(--font-size-base);
-$font-size-lg: var(--font-size-lg);
-$font-size-xl: var(--font-size-xl);
-$font-size-2xl: var(--font-size-2xl);
-$font-size-3xl: var(--font-size-3xl);
-$font-size-4xl: var(--font-size-4xl);
-$font-size-5xl: var(--font-size-5xl);
-$font-size-6xl: var(--font-size-6xl);
+$font-size-xs: 0.6875rem;   // 11px
+$font-size-sm: 0.8125rem;   // 13px
+$font-size-base: 0.9375rem; // 15px
+$font-size-lg: 1.0625rem;   // 17px
+$font-size-xl: 1.1875rem;   // 19px
+$font-size-2xl: 1.375rem;   // 22px
+$font-size-3xl: 1.75rem;    // 28px
+$font-size-4xl: 2.25rem;    // 36px
+$font-size-5xl: 3rem;       // 48px
+$font-size-6xl: 3.75rem;    // 60px
 
 // Font weights
-$font-weight-light: var(--font-weight-light);
-$font-weight-regular: var(--font-weight-regular);
-$font-weight-medium: var(--font-weight-medium);
-$font-weight-semibold: var(--font-weight-semibold);
-$font-weight-bold: var(--font-weight-bold);
+$font-weight-light: 300;
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
 
 // Line heights
-$line-height-tight: var(--line-height-tight);
-$line-height-normal: var(--line-height-normal);
-$line-height-relaxed: var(--line-height-relaxed);
+$line-height-tight: 1.15;
+$line-height-normal: 1.5;
+$line-height-relaxed: 1.65;
 
 // Transições
-$transition-fast: var(--transition-fast);
-$transition-base: var(--transition-base);
-$transition-slow: var(--transition-slow);
-$transition-spring: var(--transition-spring);
+$transition-fast: 120ms cubic-bezier(0.4, 0, 0.2, 1);
+$transition-base: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+$transition-slow: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+$transition-spring: 350ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
 // Shadows
-$shadow-xs: var(--shadow-xs);
-$shadow-sm: var(--shadow-sm);
-$shadow-md: var(--shadow-md);
-$shadow-lg: var(--shadow-lg);
-$shadow-xl: var(--shadow-xl);
-$shadow-2xl: var(--shadow-2xl);
+$shadow-xs: 0 1px 2px rgba(15, 92, 99, 0.06);
+$shadow-sm: 0 1px 3px rgba(15, 92, 99, 0.1), 0 1px 2px -1px rgba(15, 92, 99, 0.08);
+$shadow-md: 0 4px 6px -1px rgba(15, 92, 99, 0.1), 0 2px 4px -2px rgba(15, 92, 99, 0.08);
+$shadow-lg: 0 10px 15px -3px rgba(15, 92, 99, 0.12), 0 4px 6px -4px rgba(15, 92, 99, 0.08);
+$shadow-xl: 0 20px 25px -5px rgba(15, 92, 99, 0.14), 0 8px 10px -6px rgba(15, 92, 99, 0.08);
+$shadow-2xl: 0 25px 50px -12px rgba(15, 92, 99, 0.18);
 
 // Focus ring
-$focus-ring: var(--focus-ring);
+$focus-ring: 0 0 0 3px rgba(15, 92, 99, 0.25);
+
+// Card shadows
+$card-shadow: 0 1px 3px rgba(15, 92, 99, 0.08), 0 4px 12px rgba(15, 92, 99, 0.06);
+$card-hover-shadow: 0 4px 12px rgba(15, 92, 99, 0.1), 0 8px 24px rgba(15, 92, 99, 0.08);
+
+// Input
+$input-bg: #FFFFFF;
+$input-border: #E0E0E0;
+$input-border-focus: #0F5C63;
+$input-bg-hover: #FAFAFA;
+
+// Button
+$btn-primary-bg: #0F5C63;
+$btn-primary-hover: #0C4A50;
+$btn-primary-text: #FFFFFF;
+
+$btn-secondary-bg: #EEEEEE;
+$btn-secondary-hover: #E0E0E0;
+$btn-secondary-text: #424242;
+
+$btn-ghost-bg: transparent;
+$btn-ghost-hover: #F5F5F5;
+$btn-ghost-text: #616161;
+
+$btn-danger-bg: #C62828;
+$btn-danger-hover: #B71C1C;
+$btn-danger-text: #FFFFFF;
+
+// Sidebar
+$sidebar-bg: #0A3D3F;
+$sidebar-text: #FFFFFF;
+$sidebar-text-muted: #A5D6D6;
+$sidebar-border: #146C73;
+
+// Header
+$header-bg: #FFFFFF;
+$header-border: #E0E0E0;
+$header-text: #212121;
+$header-text-muted: #424242;
+
+// Font families
+$font-family-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-family-mono: 'IBM Plex Mono', 'SF Mono', Monaco, 'Cascadia Code', 'Segoe UI Mono', monospace;

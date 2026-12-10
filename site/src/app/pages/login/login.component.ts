@@ -119,8 +119,8 @@ import { AuthService } from '../../core/services/auth.service';
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse at 20% 40%, rgba(10, 132, 255, 0.10) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(94, 92, 230, 0.08) 0%, transparent 50%);
+        radial-gradient(ellipse at 20% 40%, rgba(15, 92, 99, 0.10) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(20, 108, 115, 0.08) 0%, transparent 50%);
       pointer-events: none;
       z-index: 0;
     }
@@ -161,7 +161,7 @@ import { AuthService } from '../../core/services/auth.service';
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.2);
+      box-shadow: 0 4px 12px rgba(15, 92, 99, 0.2);
     }
     .brand-text { text-align: left; }
     .brand-name {
@@ -274,11 +274,11 @@ import { AuthService } from '../../core/services/auth.service';
       font-weight: var(--font-weight-semibold);
       cursor: pointer;
       transition: all var(--transition-fast);
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(15, 92, 99, 0.25);
     }
     .btn-login:hover:not(:disabled) {
       background: var(--color-primary-hover);
-      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.35);
+      box-shadow: 0 6px 16px rgba(15, 92, 99, 0.35);
       transform: translateY(-1px);
     }
     .btn-login:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
@@ -318,7 +318,7 @@ import { AuthService } from '../../core/services/auth.service';
       margin-top: var(--space-4);
       padding: var(--space-3) var(--space-4);
       background: var(--color-primary-light);
-      border: 1px solid rgba(10, 132, 255, 0.2);
+      border: 1px solid rgba(15, 92, 99, 0.2);
       border-radius: var(--radius-md);
       font-size: var(--font-size-xs);
       color: var(--color-text-secondary);

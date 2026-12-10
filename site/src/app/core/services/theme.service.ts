@@ -25,8 +25,8 @@ export class ThemeService {
 
   private aplicarTema(tema: Tema) {
     if (typeof document === 'undefined') return;
-    if (tema === 'claro') {
-      document.documentElement.setAttribute('data-theme', 'claro');
+    if (tema === 'escuro') {
+      document.documentElement.setAttribute('data-theme', 'escuro');
     } else {
       document.documentElement.removeAttribute('data-theme');
     }

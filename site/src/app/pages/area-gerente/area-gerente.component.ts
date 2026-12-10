@@ -557,15 +557,15 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
 
   /** Paleta de status única — gráficos, barras e bordas usam as mesmas cores. */
   private readonly statusColors: Record<string, string> = {
-    'Na Fila': '#8e8e93',
-    'Em Análise': '#ff9f0a',
-    'Orçamento Aprovado': '#0a84ff',
-    'Pronto': '#30d158',
-    'Entregue': '#5e5ce6'
+    'Na Fila': '#9E9E9E',
+    'Em Análise': '#E65100',
+    'Orçamento Aprovado': '#0F5C63',
+    'Pronto': '#1E7D32',
+    'Entregue': '#146C73'
   };
 
   corStatus(status: string): string {
-    return this.statusColors[status] || '#8e8e93';
+    return this.statusColors[status] || '#9E9E9E';
   }
 
   /** Cards de KPI com ícone e tom semântico. */
@@ -705,11 +705,11 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
     // Cores temáticas lidas dos tokens no momento da renderização
     const css = getComputedStyle(document.documentElement);
     const token = (nome: string, fallback: string) => (css.getPropertyValue(nome) || '').trim() || fallback;
-    const corTexto = token('--color-text-secondary', '#8e8e93');
-    const corBorda = token('--color-surface-border', '#e5e5ea');
-    const corSuperficie = token('--color-surface', '#ffffff');
-    const corPrimary = token('--color-primary', '#0a84ff');
-    const corPrimaryHover = token('--color-primary-hover', '#0066cc');
+    const corTexto = token('--color-text-secondary', '#757575');
+    const corBorda = token('--color-surface-border', '#E0E0E0');
+    const corSuperficie = token('--color-surface', '#F5F5F5');
+    const corPrimary = token('--color-primary', '#0F5C63');
+    const corPrimaryHover = token('--color-primary-hover', '#0C4A50');
     Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif";
 
     // Doughnut: OS por status (mesma paleta das barras de distribuição)
@@ -746,7 +746,7 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
             },
             tooltip: {
               backgroundColor: corSuperficie,
-              titleColor: token('--color-text-primary', '#1c1c1e'),
+              titleColor: token('--color-text-primary', '#212121'),
               bodyColor: corTexto,
               borderColor: corBorda,
               borderWidth: 1,
@@ -805,7 +805,7 @@ export class AreaGerenteComponent implements OnInit, OnDestroy {
             legend: { display: false },
             tooltip: {
               backgroundColor: corSuperficie,
-              titleColor: token('--color-text-primary', '#1c1c1e'),
+              titleColor: token('--color-text-primary', '#212121'),
               bodyColor: corTexto,
               borderColor: corBorda,
               borderWidth: 1,

@@ -111,8 +111,8 @@ import { ClientesService } from '../../core/services/clientes.service';
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(ellipse at 20% 40%, rgba(10, 132, 255, 0.08) 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, rgba(94, 92, 230, 0.06) 0%, transparent 50%);
+        radial-gradient(ellipse at 20% 40%, rgba(15, 92, 99, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(20, 108, 115, 0.06) 0%, transparent 50%);
       pointer-events: none;
     }
     .cadastro-container {
@@ -244,7 +244,7 @@ import { ClientesService } from '../../core/services/clientes.service';
       gap: var(--space-2);
       width: 100%;
       padding: var(--space-3) var(--space-6);
-      margin-top: var(--space-4);
+      margin-top: var(--space-2);
       background: var(--color-primary);
       color: #fff;
       border: none;
@@ -253,12 +253,12 @@ import { ClientesService } from '../../core/services/clientes.service';
       font-weight: var(--font-weight-semibold);
       cursor: pointer;
       transition: all var(--transition-fast);
-      box-shadow: 0 4px 12px rgba(10, 132, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(15, 92, 99, 0.25);
       text-decoration: none;
     }
     .btn-cadastro:hover:not(:disabled) {
       background: var(--color-primary-hover);
-      box-shadow: 0 6px 16px rgba(10, 132, 255, 0.35);
+      box-shadow: 0 6px 16px rgba(15, 92, 99, 0.35);
       transform: translateY(-1px);
     }
     .btn-cadastro:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
